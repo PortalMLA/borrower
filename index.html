@@ -10,24 +10,24 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap">
 <style>
   :root{
-    --navy:#111111; --sobre-navy:#B9C9DA; --hero:#111111;
+    --navy:#0F2342; --sobre-navy:#B9C9DA; --hero:#0F2342;
     --fondo:#F2F3F5; --tarjeta:#FFFFFF; --texto:#141414; --suave:#5E6672; --linea:#E3E6EA;
-    --mar:#2F6B93; --mar-bg:#E6F0F7; --azul-claro:#6FA8CF;
-    --pen:#9A3412; --pen-bg:#FDEBDC; --rev:#4B5563; --rev-bg:#ECEEF1; --nota:#FFF6EC;
+    --mar:#1E4A85; --mar-bg:#E3ECF7; --azul-claro:#3D6BA8; --anillo:#9DB8E0;
+    --pen:#C81E1E; --pen-bg:#FDE2E2; --rev:#4B5563; --rev-bg:#ECEEF1; --nota:#FDE2E2;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
-      --navy:#F2F4F7; --sobre-navy:#3A4656; --hero:#1C1C1C;
+      --navy:#F2F4F7; --sobre-navy:#3A4656; --hero:#13233F;
       --fondo:#0B0B0C; --tarjeta:#18191B; --texto:#EDEFF2; --suave:#A3A9B2; --linea:#2A2D31;
-      --mar:#8EC0E0; --mar-bg:#1A2B38; --azul-claro:#6FA8CF; --pen:#F5A97A; --pen-bg:#3A2316; --rev:#C4C9D0; --rev-bg:#26292D; --nota:#2A2117;
+      --mar:#A9BEDB; --mar-bg:#1B2536; --azul-claro:#7F9CC4; --anillo:#7D93B8; --pen:#FCA5A5; --pen-bg:#3A1714; --rev:#C4C9D0; --rev-bg:#26292D; --nota:#2A2117;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"]{
-    --navy:#F2F4F7; --sobre-navy:#3A4656; --hero:#1C1C1C;
+    --navy:#F2F4F7; --sobre-navy:#3A4656; --hero:#13233F;
     --fondo:#0B0B0C; --tarjeta:#18191B; --texto:#EDEFF2; --suave:#A3A9B2; --linea:#2A2D31;
-    --mar:#8EC0E0; --mar-bg:#1A2B38; --azul-claro:#6FA8CF; --pen:#F5A97A; --pen-bg:#3A2316; --rev:#C4C9D0; --rev-bg:#26292D; --nota:#2A2117;
+    --mar:#A9BEDB; --mar-bg:#1B2536; --azul-claro:#7F9CC4; --anillo:#7D93B8; --pen:#FCA5A5; --pen-bg:#3A1714; --rev:#C4C9D0; --rev-bg:#26292D; --nota:#2A2117;
     color-scheme: dark;
   }
   :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -69,15 +69,16 @@
   .anillo{width:92px;height:92px;position:relative}
   .anillo svg{width:100%;height:100%;transform:rotate(-90deg)}
   .anillo .base{stroke:rgba(255,255,255,.18)}
-  .anillo .lleno{stroke:var(--azul-claro);transition:stroke-dashoffset .8s ease}
+  .anillo .lleno{stroke:var(--anillo);transition:stroke-dashoffset .8s ease}
   .anillo .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1}
   .anillo .num b{font-size:22px;font-weight:800;display:block;letter-spacing:-.02em}
   .anillo .num small{font-size:10px;color:#B9C9DA;display:block;margin-top:4px}
   .hero h2{font-family:"Montserrat","Plus Jakarta Sans",sans-serif;font-size:20px;font-weight:700;letter-spacing:-.01em}
   .hero p{margin:6px 0 0;color:#C9D4E5;font-size:14px}
+  .alerta-corr{display:inline-block;margin-top:8px!important;background:#FDE7E5;color:#9B1C1C!important;font-weight:700;font-size:13px!important;padding:6px 10px;border-radius:10px}
   .hero .ir{margin-top:12px;display:inline-flex;align-items:center;gap:6px;background:#fff;color:#111;border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer}
 
-  .datos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0}
+  .datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 0}
   .dato{background:var(--tarjeta);border-radius:16px;padding:14px 16px}
   .dato small{display:block;color:var(--suave);font-size:13px}
   .dato strong{font-size:17px;font-weight:700;color:var(--texto)}
@@ -86,6 +87,28 @@
   .seccion{margin-top:28px}
   .seccion > h2{font-family:"Montserrat","Plus Jakarta Sans",sans-serif;font-size:18px;font-weight:800;letter-spacing:-.01em;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
   .etapas{background:var(--tarjeta);border-radius:18px;padding:18px 16px}
+  :root{--verde:#1E4A85;--verde-bg:#E3ECF7;--verde-f:#3D6BA8;--amarillo:#C2410C;--amarillo-bg:#FFEDD5;--amarillo-f:#F59E0B;--rojo:#DC2626;--rojo-bg:#FEE2E2;--rojo-f:#EF4444}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--verde:#A9BEDB;--verde-bg:#1B2536;--verde-f:#7F9CC4;--amarillo:#FDBA74;--amarillo-bg:#3A2410;--amarillo-f:#F59E0B;--rojo:#FCA5A5;--rojo-bg:#3A1714;--rojo-f:#EF4444}}
+  :root[data-theme="dark"]{--verde:#A9BEDB;--verde-bg:#1B2536;--verde-f:#7F9CC4;--amarillo:#FDBA74;--amarillo-bg:#3A2410;--amarillo-f:#F59E0B;--rojo:#FCA5A5;--rojo-bg:#3A1714;--rojo-f:#EF4444}
+  .cuenta{background:var(--tarjeta);border-radius:18px;padding:18px 16px}
+  .cuenta.verde{--c:var(--verde);--cbg:var(--verde-bg);--cf:var(--verde-f)} .cuenta.amarillo{--c:var(--amarillo);--cbg:var(--amarillo-bg);--cf:var(--amarillo-f)} .cuenta.rojo{--c:var(--rojo);--cbg:var(--rojo-bg);--cf:var(--rojo-f)}
+  .cuenta .fila1{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .cuenta .dias{display:flex;align-items:baseline;gap:8px}
+  .cuenta .dias b{font-family:"Montserrat","Plus Jakarta Sans",sans-serif;font-size:44px;font-weight:800;line-height:1;color:var(--c);letter-spacing:-.03em}
+  .cuenta .dias span{font-size:14px;font-weight:600;color:var(--suave);max-width:120px;line-height:1.25}
+  .cuenta .sem{flex:none;font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;background:var(--cbg);color:var(--c);text-transform:uppercase;letter-spacing:.06em}
+  .cuenta .msg-c{margin:12px 0 0;font-size:14px;font-weight:600}
+  .linea{position:relative;margin:22px 0 4px;height:10px;border-radius:999px;background:var(--linea);overflow:hidden}
+  .linea i{display:block;height:100%}
+  .linea .lleno-c{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--cf)}
+  .marcador{position:absolute;top:-7px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--tarjeta);border:4px solid var(--cf);box-shadow:0 2px 6px rgba(0,0,0,.18)}
+  .linea-wrap{position:relative}
+  .hoy-lbl{position:absolute;top:-22px;font-size:11px;font-weight:800;color:var(--c);transform:translateX(-50%);white-space:nowrap}
+  .escala{display:flex;justify-content:space-between;font-size:11px;color:var(--suave);margin-top:6px}
+  .fecha-c{font-size:13px;color:var(--suave);margin-top:10px}
+  .division{margin-top:28px}
+  .division > h2{font-family:"Montserrat","Plus Jakarta Sans",sans-serif;font-size:18px;font-weight:800;letter-spacing:-.01em}
+  .division > .expl{font-size:13px;color:var(--suave);margin:4px 0 0;padding-left:10px;border-left:3px solid var(--azul-claro)}
   .riel{display:flex;align-items:center;gap:6px}
   .riel i{flex:1;height:6px;border-radius:999px;background:var(--linea)}
   .riel i.hecha{background:var(--azul-claro)}
@@ -124,8 +147,13 @@
   .doc .nota{display:block;margin-top:6px;font-size:13px;color:var(--pen);background:var(--nota);padding:7px 10px;border-radius:10px}
   .pill{flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
   .Pendiente{background:var(--pen-bg);color:var(--pen)}
+  .Corregir{background:var(--rojo-bg);color:var(--rojo)}
+  .doc.corr .nota{color:var(--rojo);background:var(--rojo-bg)}
   .Revision{background:var(--rev-bg);color:var(--rev)}
   .Aprobado{background:var(--mar-bg);color:var(--mar)}
+  .pill.Aprobado{background:var(--mar);color:#fff}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pill.Aprobado{color:#0B0B0C}}
+  :root[data-theme="dark"] .pill.Aprobado{color:#0B0B0C}
   .vacio{background:var(--tarjeta);border-radius:18px;padding:18px;margin-top:10px;color:var(--suave);font-size:14px}
 
   /* Propiedades */
@@ -168,6 +196,32 @@
   @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .barra-subir a{color:#0B0B0C}}
   :root[data-theme="dark"] .barra-subir a{color:#0B0B0C}
   @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+  :root{--rojo:#C81E1E;--rojo-bg:#FDE2E2;--rojo-f:#E02424;--amarillo:#C81E1E;--amarillo-bg:#FDE2E2;--amarillo-f:#E02424}
+  .cuenta.amarillo .sem,.cuenta.rojo .sem{background:var(--cf);color:#fff}
+  .cuenta.amarillo .dias b,.cuenta.rojo .dias b{color:var(--cf)}
+  .pill.Corregir{background:var(--rojo-f);color:#fff}
+  .doc.corr .nota{color:#fff;background:var(--rojo-f)}
+  .alerta-corr{background:#E02424!important;color:#fff!important}
+
+  /* Recuadro principal en gris sobrio */
+  .hero{background:#E4E7EC;color:var(--texto)}
+  .hero p{color:var(--suave)}
+  .anillo .base{stroke:#C9CFD8}
+  .anillo .lleno{stroke:var(--navy)}
+  .anillo .num small{color:var(--suave)}
+  .hero .ir{background:var(--navy);color:#fff}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hero{background:#22262C}
+    :root:not([data-theme="light"]) .anillo .base{stroke:#3A4048} :root:not([data-theme="light"]) .hero .ir{color:#0B0B0C}}
+  :root[data-theme="dark"] .hero{background:#22262C} :root[data-theme="dark"] .anillo .base{stroke:#3A4048} :root[data-theme="dark"] .hero .ir{color:#0B0B0C}
+
+  .hero{border:2px solid #111;gap:20px}
+  .anillo{width:124px;height:124px}
+  .anillo .num b{font-size:30px}
+  .anillo .num small{font-size:12px}
+  @media (max-width:360px){.anillo{width:104px;height:104px}.anillo .num b{font-size:26px}}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hero{border-color:#E6E8EB}}
+  :root[data-theme="dark"] .hero{border-color:#E6E8EB}
 </style>
 </head>
 <body>
@@ -181,7 +235,7 @@ var codigoGuardado = '';
 var ABIERTOS = {}, SOLO_FALTA = false, EDITANDO = {}, AGREGANDO = null, VER_ETAPAS = false;
 
 /* Títulos de secciones: en inglés para todos los clientes */
-var SEC = {prestamo:'Your Loan', docs:'Your Documents', props:'Properties', principal:'Primary Residence',
+var SEC = {cierre:'Your Closing', prestamo:'Your Loan', docs:'Your Documents', props:'Properties', principal:'Primary Residence',
            us:'U.S. Properties', otras:'Other Properties', equipo:'Your MLA Team'};
 
 var T = {
@@ -189,12 +243,12 @@ var T = {
       codigo:'Código de acceso',entrar:'Entrar',ayudaCodigo:'Código personal e intransferible, de uso exclusivo para este portal.',
       errCodigo:'El código no es correcto. Revísalo e intenta de nuevo.',errBloq:'Demasiados intentos. Espera unos minutos e intenta de nuevo.',
       errInactivo:'Este portal ya no está activo. Si necesitas algo, escríbenos.',errLink:'Este link no está completo. Usa el link que te enviamos.',errRed:'No pudimos conectar. Revisa tu internet e intenta de nuevo.',
-      hola:'Hola, ',actualizar:'Actualizar',aprobadosAn:'aprobados',falta1:'Te falta 1 documento',faltanN:'Te faltan {n} documentos',todoListo:'¡Ya tenemos todo!',todoListoSub:'Te avisaremos cuando avancemos a la siguiente etapa.',verFalta:'Ver qué falta',
+      hola:'Hola, ',actualizar:'Actualizar',aprobadosAn:'recibidos',detalle:'Aceptados: {a} · En revisión: {r}',falta1:'Te falta 1 documento',faltanN:'Te faltan {n} documentos',todoListo:'¡Ya tenemos todo!',todoListoSub:'Te avisaremos cualquier novedad antes de tu cierre.',verFalta:'Ver qué falta',
       monto:'Monto del préstamo',cierre:'Cierre estimado',paso:'Paso {a} de {b}',verEtapas:'Ver todas las etapas',ocultarEtapas:'Ocultar etapas',
       todos:'Todos',loQueFalta:'Lo que falta',nadaFalta:'En estos bloques no te falta nada. Revisa tus propiedades más abajo.',
-      bFalta1:'Falta 1',bFaltanN:'Faltan {n}',completo:'Completo',enRev:'En revisión',bAprob:'{a} de {b} aprobados',
-      estados:{'Pendiente':'Pendiente','Revision':'En revisión','Aprobado':'Aprobado'},
-      propsIntro:'Escribe la dirección y el valor aproximado de cada una. Sus documentos están adentro.',otrasSub:'Propiedades que estén a tu nombre.',sinProps:'Si no tienes propiedades aquí, puedes dejar esta parte vacía.',
+      bFalta1:'Falta 1',bFaltanN:'Faltan {n}',completo:'Completo',enRev:'En revisión',bAprob:'{a} de {b} recibidos',
+      estados:{'Pendiente':'Pendiente','Revision':'En revisión','Aprobado':'Aprobado','Corregir':'No aceptado'},bCorr1:'1 por corregir',bCorrN:'{n} por corregir',corrHero:'{n} no fueron aceptados: revisa la nota y vuelve a enviarlos.',corrHero1:'1 no fue aceptado: revisa la nota y vuelve a enviarlo.',
+      propsIntro:'Escribe la dirección y el valor aproximado de cada una. Sus documentos están adentro.',g1:'Real Estate Properties en tu país de origen',g1exp:'Incluye tu casa principal. Solo propiedades a tu nombre, no de una corporación.',g2:'USA Real Estate Properties',g2exp:'Listado de propiedades que estén a tu nombre o a nombre de una corporación.',agregarPais:'+ Agregar propiedad en tu país',dias:'días para tu cierre',dia:'día para tu cierre',hoyCierre:'Tu cierre es hoy',pasado:'La fecha de cierre ya pasó',sem:{verde:'Al día',amarillo:'Atención',rojo:'Urgente',pend:'Pendiente'},msgVerde:'Te faltan documentos. Envíalos cuanto antes para llegar a tiempo a tu cierre.',msgAmarillo:'Tu cierre se acerca. Envía los documentos que faltan esta semana.',msgRojo:'Tu cierre está muy cerca. Necesitamos los documentos que faltan de inmediato.',msgListo:'Ya tenemos lo que necesitamos de ti. ¡Vamos muy bien!',hoy:'Hoy',cierreCorto:'Cierre',otrasSub:'Propiedades que estén a tu nombre.',sinProps:'Si no tienes propiedades aquí, puedes dejar esta parte vacía.',
       direccion:'Dirección completa',valor:'Valor aproximado',phValor:'Ej.: USD 350,000',guardar:'Guardar',editar:'Editar',cancelar:'Cancelar',
       agregarUS:'+ Agregar propiedad en USA',agregarOtra:'+ Agregar otra propiedad',agregarBtn:'Agregar propiedad',nueva:'Nueva propiedad',
       errDir:'Escribe la dirección completa.',errMax:'Ya llegaste al máximo de propiedades. Escríbenos si tienes más.',errGuardar:'No se pudo guardar. Intenta de nuevo.',
@@ -203,12 +257,12 @@ var T = {
       codigo:'Access code',entrar:'Enter',ayudaCodigo:'Personal, non-transferable code for exclusive use of this portal.',
       errCodigo:'That code is not correct. Please check it and try again.',errBloq:'Too many attempts. Please wait a few minutes and try again.',
       errInactivo:'This portal is no longer active. Contact us if you need anything.',errLink:'This link is incomplete. Please use the link we sent you.',errRed:'We could not connect. Check your internet and try again.',
-      hola:'Hi, ',actualizar:'Refresh',aprobadosAn:'approved',falta1:'1 document missing',faltanN:'{n} documents missing',todoListo:'We have everything!',todoListoSub:'We will let you know when we move to the next stage.',verFalta:'See what’s missing',
+      hola:'Hi, ',actualizar:'Refresh',aprobadosAn:'received',detalle:'Accepted: {a} · In review: {r}',falta1:'1 document missing',faltanN:'{n} documents missing',todoListo:'We have everything!',todoListoSub:'We will let you know of any updates before your closing.',verFalta:'See what’s missing',
       monto:'Loan amount',cierre:'Estimated closing',paso:'Step {a} of {b}',verEtapas:'See all stages',ocultarEtapas:'Hide stages',
       todos:'All',loQueFalta:'Missing',nadaFalta:'Nothing missing in these sections. Check your properties below.',
-      bFalta1:'1 missing',bFaltanN:'{n} missing',completo:'Complete',enRev:'In review',bAprob:'{a} of {b} approved',
-      estados:{'Pendiente':'Pending','Revision':'In review','Aprobado':'Approved'},
-      propsIntro:'Enter the address and approximate value of each one. Its documents are inside.',otrasSub:'Properties in your name.',sinProps:'If you don’t have any, you can leave this section empty.',
+      bFalta1:'1 missing',bFaltanN:'{n} missing',completo:'Complete',enRev:'In review',bAprob:'{a} of {b} received',
+      estados:{'Pendiente':'Pending','Revision':'In review','Aprobado':'Approved','Corregir':'Not accepted'},bCorr1:'1 to fix',bCorrN:'{n} to fix',corrHero:'{n} were not accepted: read the note and send them again.',corrHero1:'1 was not accepted: read the note and send it again.',
+      propsIntro:'Enter the address and approximate value of each one. Its documents are inside.',g1:'Real Estate Properties in Your Home Country',g1exp:'Includes your primary residence. Only properties in your own name, not owned by a company.',g2:'USA Real Estate Properties',g2exp:'Properties in your own name or owned by a company.',agregarPais:'+ Add a property in your country',dias:'days until your closing',dia:'day until your closing',hoyCierre:'Your closing is today',pasado:'The closing date has passed',sem:{verde:'Up to date',amarillo:'Heads up',rojo:'Urgent',pend:'Pending'},msgVerde:'Some documents are still missing. Send them soon so you reach your closing on time.',msgAmarillo:'Your closing is coming up. Please send the missing documents this week.',msgRojo:'Your closing is very close. We need the missing documents right away.',msgListo:'We have everything we need from you. Great job!',hoy:'Today',cierreCorto:'Closing',otrasSub:'Properties in your name.',sinProps:'If you don’t have any, you can leave this section empty.',
       direccion:'Full address',valor:'Approximate value',phValor:'E.g. USD 350,000',guardar:'Save',editar:'Edit',cancelar:'Cancel',
       agregarUS:'+ Add a property in the USA',agregarOtra:'+ Add another property',agregarBtn:'Add property',nueva:'New property',
       errDir:'Please enter the full address.',errMax:'You have reached the maximum number of properties. Contact us if you have more.',errGuardar:'Could not save. Please try again.',
@@ -221,11 +275,12 @@ var CATEGORIAS_EN = {'Identificación':'Personal Documents','Ingresos':'Income',
 
 function el(tag,clase,texto){var n=document.createElement(tag);if(clase)n.className=clase;if(texto!=null)n.textContent=texto;return n;}
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();}
-function claseEstado(e){var n=norm(e);return n.indexOf('aprob')===0?'Aprobado':(n.indexOf('revis')>-1?'Revision':'Pendiente');}
+function claseEstado(e){var n=norm(e);if(n.indexOf('no acept')>-1||n.indexOf('rechaz')>-1||n.indexOf('correc')>-1||n.indexOf('not accept')>-1)return 'Corregir';return n.indexOf('aprob')===0?'Aprobado':(n.indexOf('revis')>-1?'Revision':'Pendiente');}
+function falta(e){var c=claseEstado(e);return c==='Pendiente'||c==='Corregir';}
 function fmt(s,o){return s.replace(/\{(\w+)\}/g,function(_,k){return o[k];});}
 function fechaBonita(iso,idioma){if(!iso)return '—';var p=iso.split('-');var d=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));
   return d.toLocaleDateString(idioma==='en'?'en-US':'es-ES',{day:'numeric',month:'long',year:'numeric'});}
-function dinero(n){return n?'$'+Math.round(n).toLocaleString('en-US'):'—';}
+function dinero(n){return n?'USD '+Math.round(n).toLocaleString('en-US'):'—';}
 function contar(l,c){return l.filter(function(x){return claseEstado(x.estado)===c;}).length;}
 
 /* ---------- Conexión ---------- */
@@ -270,25 +325,25 @@ function pantallaAcceso(mensaje){
 
 /* ---------- Bloques que se despliegan ---------- */
 function bloque(clave,titulo,docs,t,extra){
-  var visibles=SOLO_FALTA?docs.filter(function(d){return claseEstado(d.estado)==='Pendiente';}):docs;
+  var visibles=SOLO_FALTA?docs.filter(function(d){return falta(d.estado);}):docs;
   if(SOLO_FALTA && !visibles.length && !extra) return null;
   var det=el('details','bloque'); if(ABIERTOS[clave]) det.open=true;
   det.addEventListener('toggle',function(){ABIERTOS[clave]=det.open;});
   var s=el('summary'); s.appendChild(el('span','b-tit',titulo));
-  var pend=contar(docs,'Pendiente'), apr=contar(docs,'Aprobado');
+  var corr=contar(docs,'Corregir'), pend=contar(docs,'Pendiente')+corr, apr=contar(docs,'Aprobado');
   if(docs.length){
-    s.appendChild(pend? el('span','pill Pendiente', pend===1?t.bFalta1:fmt(t.bFaltanN,{n:pend}))
+    s.appendChild(corr? el('span','pill Corregir', corr===1?t.bCorr1:fmt(t.bCorrN,{n:corr})) : pend? el('span','pill Pendiente', pend===1?t.bFalta1:fmt(t.bFaltanN,{n:pend}))
                       : (apr===docs.length? el('span','pill Aprobado',t.completo) : el('span','pill Revision',t.enRev)));
   } else s.appendChild(el('span'));
   s.appendChild(el('span','chev'));
   if(docs.length){
-    var sub=el('div','b-sub'); var mini=el('div','mini'); var f=el('span'); f.style.width=Math.round(apr/docs.length*100)+'%'; mini.appendChild(f);
-    sub.appendChild(mini); sub.appendChild(el('span',null,fmt(t.bAprob,{a:apr,b:docs.length}))); s.appendChild(sub);
+    var sub=el('div','b-sub'); var mini=el('div','mini'); var f=el('span'); var recB=docs.length-pend; f.style.width=Math.round(recB/docs.length*100)+'%'; mini.appendChild(f);
+    sub.appendChild(mini); sub.appendChild(el('span',null,fmt(t.bAprob,{a:recB,b:docs.length}))); s.appendChild(sub);
   }
   det.appendChild(s);
   var c=el('div','cuerpo'); if(extra) c.appendChild(extra);
   visibles.forEach(function(d){
-    var r=el('div','doc'); var n=el('div','n',d.nombre); if(d.nota) n.appendChild(el('span','nota',d.nota));
+    var r=el('div','doc'+(claseEstado(d.estado)==='Corregir'?' corr':'')); var n=el('div','n',d.nombre); if(d.nota) n.appendChild(el('span','nota',d.nota));
     var ce=claseEstado(d.estado); r.appendChild(n); r.appendChild(el('span','pill '+ce,t.estados[ce])); c.appendChild(r);
   });
   det.appendChild(c); return det;
@@ -340,7 +395,7 @@ function pintar(){
   var app=document.getElementById('app'); app.innerHTML='';
   var docs=p.documentos||[], props=p.propiedades||[], ids=props.map(function(x){return x.id;});
   var generales=docs.filter(function(x){return !x.propiedad||ids.indexOf(x.propiedad)===-1;});
-  var apr=contar(docs,'Aprobado'), pend=contar(docs,'Pendiente');
+  var apr=contar(docs,'Aprobado'), rev=contar(docs,'Revision'), corr=contar(docs,'Corregir'), pend=contar(docs,'Pendiente')+corr, rec=apr+rev;
 
   var rf=el('button','refrescar',t.actualizar); rf.type='button';
   rf.addEventListener('click',function(){rf.classList.add('cargando'); pedir(codigoGuardado,function(r){ if(r.ok) pantallaPortal(r.portal,true); else pantallaAcceso(); });});
@@ -349,31 +404,45 @@ function pintar(){
   app.appendChild(el('h1','hola',t.hola+nombre));
 
   // Lo que falta
-  var hero=el('section','hero'); var an=el('div','anillo'); var R=40, C=2*Math.PI*R, pct=docs.length?apr/docs.length:0;
+  var hero=el('section','hero'); var an=el('div','anillo'); var R=40, C=2*Math.PI*R, pct=docs.length?rec/docs.length:0;
   an.innerHTML='<svg viewBox="0 0 92 92" aria-hidden="true"><circle class="base" cx="46" cy="46" r="'+R+'" fill="none" stroke-width="8"/><circle class="lleno" cx="46" cy="46" r="'+R+'" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-pct))+'"/></svg>';
-  var num=el('div','num'); num.appendChild(el('b',null,apr+'/'+docs.length)); num.appendChild(el('small',null,t.aprobadosAn)); an.appendChild(num);
-  an.setAttribute('role','img'); an.setAttribute('aria-label',apr+' / '+docs.length+' '+t.aprobadosAn);
+  var num=el('div','num'); num.appendChild(el('b',null,rec+'/'+docs.length)); num.appendChild(el('small',null,t.aprobadosAn)); an.appendChild(num);
+  an.setAttribute('role','img'); an.setAttribute('aria-label',rec+' / '+docs.length+' '+t.aprobadosAn);
   hero.appendChild(an);
   var tx=el('div');
   tx.appendChild(el('h2',null,pend?(pend===1?t.falta1:fmt(t.faltanN,{n:pend})):t.todoListo));
+  if(docs.length) tx.appendChild(el('p',null,fmt(t.detalle,{a:apr,r:rev})));
+  if(corr){var pc=el('p','alerta-corr',corr===1?t.corrHero1:fmt(t.corrHero,{n:corr})); tx.appendChild(pc);}
   if(!pend) tx.appendChild(el('p',null,t.todoListoSub));
   if(pend){var ir=el('button','ir',t.verFalta); ir.type='button'; ir.addEventListener('click',function(){SOLO_FALTA=true; pintar(); document.getElementById('docs').scrollIntoView({behavior:'smooth'});}); tx.appendChild(ir);}
   hero.appendChild(tx); app.appendChild(hero);
 
   var datos=el('div','datos');
-  [[t.monto,dinero(p.monto)],[t.cierre,fechaBonita(p.cierre,p.idioma)]].forEach(function(x){var d=el('div','dato');d.appendChild(el('small',null,x[0]));d.appendChild(el('strong',null,x[1]));datos.appendChild(d);});
+  [[t.monto,dinero(p.monto)]].concat(p.cierre?[]:[[t.cierre,'—']]).forEach(function(x){var d=el('div','dato');d.appendChild(el('small',null,x[0]));d.appendChild(el('strong',null,x[1]));datos.appendChild(d);});
   app.appendChild(datos);
 
-  // Etapas
-  var nombresEt=en?ETAPAS_EN:ETAPAS_VER, idx=Math.max(0,ETAPAS.indexOf(p.etapa));
-  var se=el('section','seccion'); se.appendChild(el('h2',null,SEC.prestamo));
-  var et=el('div','etapas'); var riel=el('div','riel'); riel.setAttribute('aria-hidden','true');
-  ETAPAS.forEach(function(_,i){riel.appendChild(el('i',i<idx?'hecha':(i===idx?'actual':'')));}); et.appendChild(riel);
-  var ea=el('div','etapa-actual'); ea.appendChild(el('b',null,nombresEt[idx])); ea.appendChild(el('span',null,fmt(t.paso,{a:idx+1,b:ETAPAS.length}))); et.appendChild(ea);
-  var ve=el('button','link',VER_ETAPAS?t.ocultarEtapas:t.verEtapas); ve.type='button'; ve.setAttribute('aria-expanded',String(VER_ETAPAS));
-  ve.addEventListener('click',function(){VER_ETAPAS=!VER_ETAPAS;pintar();}); et.appendChild(ve);
-  if(VER_ETAPAS){var ol=el('ol','lista-etapas'); nombresEt.forEach(function(n,i){ol.appendChild(el('li',i<idx?'hecha':(i===idx?'actual':''),n));}); et.appendChild(ol);}
-  se.appendChild(et); app.appendChild(se);
+  // Cuenta regresiva al cierre (semáforo)
+  if(p.cierre){
+    var pz=p.cierre.split('-'), fc=new Date(Number(pz[0]),Number(pz[1])-1,Number(pz[2])), hoy=new Date(); hoy.setHours(0,0,0,0);
+    var dias=Math.round((fc-hoy)/864e5);
+    // Con documentos pendientes siempre en rojo; todo recibido/aprobado en azul
+    var est=!pend?'verde':(dias<15?'rojo':'amarillo'), etiqueta=!pend?t.sem.verde:(dias<15?t.sem.rojo:(dias<=30?t.sem.amarillo:t.sem.pend));
+    var sc=el('section','seccion'); sc.appendChild(el('h2',null,SEC.cierre));
+    var cu=el('div','cuenta '+est); var f1=el('div','fila1'); var dd=el('div','dias');
+    if(dias>0){ dd.appendChild(el('b',null,String(dias))); dd.appendChild(el('span',null,dias===1?t.dia:t.dias)); }
+    else dd.appendChild(el('b',null,dias===0?t.hoyCierre:t.pasado)), dd.firstChild.style.fontSize='22px';
+    f1.appendChild(dd); f1.appendChild(el('span','sem',etiqueta)); cu.appendChild(f1);
+    var lw=el('div','linea-wrap'); var ln=el('div','linea'); ln.setAttribute('aria-hidden','true');
+    var pos=Math.max(0,Math.min(60,60-Math.max(0,dias)))/60*100;
+    var llc=el('i','lleno-c'); llc.style.width=pos+'%'; ln.appendChild(llc); lw.appendChild(ln);
+    var mk=el('span','marcador'); mk.style.left=pos+'%'; lw.appendChild(mk);
+    var hl=el('span','hoy-lbl',t.hoy); hl.style.left=Math.min(92,Math.max(6,pos))+'%'; lw.appendChild(hl);
+    cu.appendChild(lw);
+    var es=el('div','escala'); ['60+','30','15',t.cierreCorto].forEach(function(x){es.appendChild(el('span',null,x));}); cu.appendChild(es);
+    cu.appendChild(el('p','msg-c', !pend?t.msgListo:(dias<15?t.msgRojo:(dias<=30?t.msgAmarillo:t.msgVerde))));
+    cu.appendChild(el('div','fecha-c',t.cierre+': '+fechaBonita(p.cierre,p.idioma)));
+    sc.appendChild(cu); app.appendChild(sc);
+  }
 
   // Documentos por bloques, en el orden en que el equipo los puso
   var sd=el('section','seccion'); sd.id='docs'; var h=el('h2',null,SEC.docs);
@@ -389,26 +458,31 @@ function pintar(){
   if(SOLO_FALTA && !algun) sd.appendChild(el('div','vacio',t.nadaFalta));
   app.appendChild(sd);
 
-  // Propiedades
+  // Propiedades: dos divisiones
   function docsDe(pr){return docs.filter(function(x){return x.propiedad===pr.id;});}
-  var sp=el('section','seccion'); sp.appendChild(el('h2',null,SEC.props)); sp.appendChild(el('p','subt',t.propsIntro));
-  var principal=props.filter(function(x){return x.tipo==='Principal';})[0];
-  if(principal){ var bp=propiedad(principal,docsDe(principal),t); if(bp) sp.appendChild(bp); }
-  else { var np=el('div','nueva'); np.appendChild(el('div','b-tit',SEC.principal)); np.appendChild(formulario({},t,'Principal',true,null)); sp.appendChild(np); }
-  [['EE.UU.',SEC.us,t.agregarUS,''],['País',SEC.otras,t.agregarOtra,t.otrasSub]].forEach(function(g){
-    sp.appendChild(el('div','grupo-prop',g[1])); if(g[3]) sp.appendChild(el('p','subt',g[3]));
-    var lista=props.filter(function(x){return x.tipo===g[0];});
-    lista.forEach(function(pr){ var b=propiedad(pr,docsDe(pr),t); if(b) sp.appendChild(b); });
-    if(AGREGANDO===g[0]){
+  function botonAgregar(cont,tipo,texto,lista){
+    if(AGREGANDO===tipo){
       var caja=el('div','nueva'); caja.appendChild(el('div','b-tit',t.nueva));
-      caja.appendChild(formulario({},t,g[0],true,function(){AGREGANDO=null;pintar();})); sp.appendChild(caja);
+      caja.appendChild(formulario({},t,tipo,true,function(){AGREGANDO=null;pintar();})); cont.appendChild(caja);
       setTimeout(function(){var i=caja.querySelector('input'); if(i) i.focus();},0);
     } else {
-      if(!lista.length) sp.appendChild(el('p','subt',t.sinProps));
-      var a=el('button','agregar',g[2]); a.type='button'; a.addEventListener('click',function(){AGREGANDO=g[0];pintar();}); sp.appendChild(a);
+      if(!lista.length) cont.appendChild(el('p','subt',t.sinProps));
+      var a=el('button','agregar',texto); a.type='button'; a.addEventListener('click',function(){AGREGANDO=tipo;pintar();}); cont.appendChild(a);
     }
-  });
-  app.appendChild(sp);
+  }
+  var d1=el('section','division'); d1.appendChild(el('h2',null,t.g1)); d1.appendChild(el('p','expl',t.g1exp));
+  var principal=props.filter(function(x){return x.tipo==='Principal';})[0];
+  if(principal){ var bp=propiedad(principal,docsDe(principal),t); if(bp) d1.appendChild(bp); }
+  else { var np=el('div','nueva'); np.appendChild(el('div','b-tit',SEC.principal)); np.appendChild(formulario({},t,'Principal',true,null)); d1.appendChild(np); }
+  var pais=props.filter(function(x){return x.tipo==='País';});
+  pais.forEach(function(pr){ var b=propiedad(pr,docsDe(pr),t); if(b) d1.appendChild(b); });
+  botonAgregar(d1,'País',t.agregarPais,[1]);
+  app.appendChild(d1);
+  var d2=el('section','division'); d2.appendChild(el('h2',null,t.g2)); d2.appendChild(el('p','expl',t.g2exp));
+  var usa=props.filter(function(x){return x.tipo==='EE.UU.';});
+  usa.forEach(function(pr){ var b=propiedad(pr,docsDe(pr),t); if(b) d2.appendChild(b); });
+  botonAgregar(d2,'EE.UU.',t.agregarUS,usa);
+  app.appendChild(d2);
 
   // Equipo
   var sq=el('section','seccion'); sq.appendChild(el('h2',null,SEC.equipo));
