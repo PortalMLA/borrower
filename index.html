@@ -222,6 +222,19 @@
   @media (max-width:360px){.anillo{width:104px;height:104px}.anillo .num b{font-size:26px}}
   @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hero{border-color:#E6E8EB}}
   :root[data-theme="dark"] .hero{border-color:#E6E8EB}
+
+  .hero{background:var(--tarjeta)}
+  .anillo .base{stroke:#E6E9EE}
+  .anillo .lleno{stroke:var(--navy)}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hero{background:var(--tarjeta)} :root:not([data-theme="light"]) .anillo .base{stroke:#2E333A}}
+  :root[data-theme="dark"] .hero{background:var(--tarjeta)} :root[data-theme="dark"] .anillo .base{stroke:#2E333A}
+
+  /* Divisiones de propiedades más aireadas y sutiles */
+  .division{margin-top:40px}
+  .division > h2{font-size:17px;font-weight:700}
+  .division > .expl{border-left:0;padding-left:0;margin:6px 0 14px;font-size:13px;line-height:1.5;color:var(--suave);font-weight:400}
+  .division details.bloque{margin-top:12px}
+  .division .agregar{margin-top:12px}
 </style>
 </head>
 <body>
@@ -248,7 +261,7 @@ var T = {
       todos:'Todos',loQueFalta:'Lo que falta',nadaFalta:'En estos bloques no te falta nada. Revisa tus propiedades más abajo.',
       bFalta1:'Falta 1',bFaltanN:'Faltan {n}',completo:'Completo',enRev:'En revisión',bAprob:'{a} de {b} recibidos',
       estados:{'Pendiente':'Pendiente','Revision':'En revisión','Aprobado':'Aprobado','Corregir':'No aceptado'},bCorr1:'1 por corregir',bCorrN:'{n} por corregir',corrHero:'{n} no fueron aceptados: revisa la nota y vuelve a enviarlos.',corrHero1:'1 no fue aceptado: revisa la nota y vuelve a enviarlo.',
-      propsIntro:'Escribe la dirección y el valor aproximado de cada una. Sus documentos están adentro.',g1:'Real Estate Properties en tu país de origen',g1exp:'Incluye tu casa principal. Solo propiedades a tu nombre, no de una corporación.',g2:'USA Real Estate Properties',g2exp:'Listado de propiedades que estén a tu nombre o a nombre de una corporación.',agregarPais:'+ Agregar propiedad en tu país',dias:'días para tu cierre',dia:'día para tu cierre',hoyCierre:'Tu cierre es hoy',pasado:'La fecha de cierre ya pasó',sem:{verde:'Al día',amarillo:'Atención',rojo:'Urgente',pend:'Pendiente'},msgVerde:'Te faltan documentos. Envíalos cuanto antes para llegar a tiempo a tu cierre.',msgAmarillo:'Tu cierre se acerca. Envía los documentos que faltan esta semana.',msgRojo:'Tu cierre está muy cerca. Necesitamos los documentos que faltan de inmediato.',msgListo:'Ya tenemos lo que necesitamos de ti. ¡Vamos muy bien!',hoy:'Hoy',cierreCorto:'Cierre',otrasSub:'Propiedades que estén a tu nombre.',sinProps:'Si no tienes propiedades aquí, puedes dejar esta parte vacía.',
+      propsIntro:'Escribe la dirección y el valor aproximado de cada una. Sus documentos están adentro.',g1:'Real Estate Properties in Your Home Country',g1exp:'Incluye tu casa principal. Solo propiedades a tu nombre, no de una corporación.',g2:'USA Real Estate Properties',g2exp:'Listado de propiedades dentro de los EE.UU. que estén a tu nombre o a nombre de una corporación.',agregarPais:'+ Agregar propiedad en tu país',dias:'días para tu cierre',dia:'día para tu cierre',hoyCierre:'Tu cierre es hoy',pasado:'La fecha de cierre ya pasó',sem:{verde:'Al día',amarillo:'Atención',rojo:'Urgente',pend:'Pendiente'},msgVerde:'Te faltan documentos. Envíalos cuanto antes para llegar a tiempo a tu cierre.',msgAmarillo:'Tu cierre se acerca. Envía los documentos que faltan esta semana.',msgRojo:'Tu cierre está muy cerca. Necesitamos los documentos que faltan de inmediato.',msgListo:'Ya tenemos lo que necesitamos de ti. ¡Vamos muy bien!',hoy:'Hoy',cierreCorto:'Cierre',otrasSub:'Propiedades que estén a tu nombre.',sinProps:'Si no tienes propiedades aquí, puedes dejar esta parte vacía.',
       direccion:'Dirección completa',valor:'Valor aproximado',phValor:'Ej.: USD 350,000',guardar:'Guardar',editar:'Editar',cancelar:'Cancelar',
       agregarUS:'+ Agregar propiedad en USA',agregarOtra:'+ Agregar otra propiedad',agregarBtn:'Agregar propiedad',nueva:'Nueva propiedad',
       errDir:'Escribe la dirección completa.',errMax:'Ya llegaste al máximo de propiedades. Escríbenos si tienes más.',errGuardar:'No se pudo guardar. Intenta de nuevo.',
@@ -262,7 +275,7 @@ var T = {
       todos:'All',loQueFalta:'Missing',nadaFalta:'Nothing missing in these sections. Check your properties below.',
       bFalta1:'1 missing',bFaltanN:'{n} missing',completo:'Complete',enRev:'In review',bAprob:'{a} of {b} received',
       estados:{'Pendiente':'Pending','Revision':'In review','Aprobado':'Approved','Corregir':'Not accepted'},bCorr1:'1 to fix',bCorrN:'{n} to fix',corrHero:'{n} were not accepted: read the note and send them again.',corrHero1:'1 was not accepted: read the note and send it again.',
-      propsIntro:'Enter the address and approximate value of each one. Its documents are inside.',g1:'Real Estate Properties in Your Home Country',g1exp:'Includes your primary residence. Only properties in your own name, not owned by a company.',g2:'USA Real Estate Properties',g2exp:'Properties in your own name or owned by a company.',agregarPais:'+ Add a property in your country',dias:'days until your closing',dia:'day until your closing',hoyCierre:'Your closing is today',pasado:'The closing date has passed',sem:{verde:'Up to date',amarillo:'Heads up',rojo:'Urgent',pend:'Pending'},msgVerde:'Some documents are still missing. Send them soon so you reach your closing on time.',msgAmarillo:'Your closing is coming up. Please send the missing documents this week.',msgRojo:'Your closing is very close. We need the missing documents right away.',msgListo:'We have everything we need from you. Great job!',hoy:'Today',cierreCorto:'Closing',otrasSub:'Properties in your name.',sinProps:'If you don’t have any, you can leave this section empty.',
+      propsIntro:'Enter the address and approximate value of each one. Its documents are inside.',g1:'Real Estate Properties in Your Home Country',g1exp:'Includes your primary residence. Only properties in your own name, not owned by a company.',g2:'USA Real Estate Properties',g2exp:'List of properties within the USA that are in your own name or owned by a company.',agregarPais:'+ Add a property in your country',dias:'days until your closing',dia:'day until your closing',hoyCierre:'Your closing is today',pasado:'The closing date has passed',sem:{verde:'Up to date',amarillo:'Heads up',rojo:'Urgent',pend:'Pending'},msgVerde:'Some documents are still missing. Send them soon so you reach your closing on time.',msgAmarillo:'Your closing is coming up. Please send the missing documents this week.',msgRojo:'Your closing is very close. We need the missing documents right away.',msgListo:'We have everything we need from you. Great job!',hoy:'Today',cierreCorto:'Closing',otrasSub:'Properties in your name.',sinProps:'If you don’t have any, you can leave this section empty.',
       direccion:'Full address',valor:'Approximate value',phValor:'E.g. USD 350,000',guardar:'Save',editar:'Edit',cancelar:'Cancel',
       agregarUS:'+ Add a property in the USA',agregarOtra:'+ Add another property',agregarBtn:'Add property',nueva:'New property',
       errDir:'Please enter the full address.',errMax:'You have reached the maximum number of properties. Contact us if you have more.',errGuardar:'Could not save. Please try again.',
@@ -404,8 +417,8 @@ function pintar(){
   app.appendChild(el('h1','hola',t.hola+nombre));
 
   // Lo que falta
-  var hero=el('section','hero'); var an=el('div','anillo'); var R=40, C=2*Math.PI*R, pct=docs.length?rec/docs.length:0;
-  an.innerHTML='<svg viewBox="0 0 92 92" aria-hidden="true"><circle class="base" cx="46" cy="46" r="'+R+'" fill="none" stroke-width="8"/><circle class="lleno" cx="46" cy="46" r="'+R+'" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-pct))+'"/></svg>';
+  var hero=el('section','hero'); var an=el('div','anillo'); var R=38, C=2*Math.PI*R, pct=docs.length?rec/docs.length:0;
+  an.innerHTML='<svg viewBox="0 0 92 92" aria-hidden="true"><circle class="base" cx="46" cy="46" r="'+R+'" fill="none" stroke-width="11"/><circle class="lleno" cx="46" cy="46" r="'+R+'" fill="none" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-pct))+'"/></svg>';
   var num=el('div','num'); num.appendChild(el('b',null,rec+'/'+docs.length)); num.appendChild(el('small',null,t.aprobadosAn)); an.appendChild(num);
   an.setAttribute('role','img'); an.setAttribute('aria-label',rec+' / '+docs.length+' '+t.aprobadosAn);
   hero.appendChild(an);
@@ -453,7 +466,7 @@ function pintar(){
   var algun=false;
   cats.forEach(function(cat){
     var lista=generales.filter(function(x){return (x.categoria||'')===cat;});
-    var b=bloque('c_'+cat, en?(CATEGORIAS_EN[cat]||cat||'Other'):(cat||'Otros'), lista, t); if(b){sd.appendChild(b); algun=true;}
+    var b=bloque('c_'+cat, CATEGORIAS_EN[cat]||cat||'Other', lista, t); if(b){sd.appendChild(b); algun=true;}
   });
   if(SOLO_FALTA && !algun) sd.appendChild(el('div','vacio',t.nadaFalta));
   app.appendChild(sd);
