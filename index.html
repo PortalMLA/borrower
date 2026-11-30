@@ -1,545 +1,405 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<title>Portal Borrower · Miami Lending Advisors</title>
-<meta name="robots" content="noindex,nofollow">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap">
-<style>
-  :root{
-    --navy:#0F2342; --sobre-navy:#B9C9DA; --hero:#0F2342;
-    --fondo:#F2F3F5; --tarjeta:#FFFFFF; --texto:#141414; --suave:#5E6672; --linea:#E3E6EA;
-    --mar:#1E4A85; --mar-bg:#E3ECF7; --azul-claro:#3D6BA8; --anillo:#9DB8E0;
-    --pen:#C81E1E; --pen-bg:#FDE2E2; --rev:#4B5563; --rev-bg:#ECEEF1; --nota:#FDE2E2;
-    color-scheme: light;
-  }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --navy:#F2F4F7; --sobre-navy:#3A4656; --hero:#13233F;
-      --fondo:#0B0B0C; --tarjeta:#18191B; --texto:#EDEFF2; --suave:#A3A9B2; --linea:#2A2D31;
-      --mar:#A9BEDB; --mar-bg:#1B2536; --azul-claro:#7F9CC4; --anillo:#7D93B8; --pen:#FCA5A5; --pen-bg:#3A1714; --rev:#C4C9D0; --rev-bg:#26292D; --nota:#2A2117;
-      color-scheme: dark;
+/**
+ * PORTAL DEL BORROWER — Miami Lending Advisors
+ * Motor del portal. Lee el Google Sheet "Portal del Borrower - Data"
+ * y le muestra a cada cliente solo su información.
+ *
+ * Lo único que hay que llenar está en CONFIG (abajo).
+ */
+
+const CONFIG = {
+  // ID del Google Sheet "Portal del Borrower - Data" (no cambiar salvo que se mueva el Sheet)
+  SHEET_ID: '15yf2Zbmq4W0yi6IiWDBuSH5WJJvi0aHNBKp5fF4_xcA',
+
+  // Contactos que ve el cliente. WhatsApp: solo números, con código de país (ej. 13055551234).
+  CONTACTOS: [
+    {
+      nombre: 'Daniela Cardona',
+      rol_es: 'Loan Processor',
+      rol_en: 'Loan Processor',
+      email: 'daniela@miamilendingadvisors.com',
+      whatsapp: '17862286429'
+    },
+    {
+      nombre: 'María Pirela',
+      rol_es: 'Loan Officer',
+      rol_en: 'Loan Officer',
+      email: 'maria@miamilendingadvisors.com',
+      whatsapp: '17865200400'
     }
-  }
-  :root[data-theme="dark"]{
-    --navy:#F2F4F7; --sobre-navy:#3A4656; --hero:#13233F;
-    --fondo:#0B0B0C; --tarjeta:#18191B; --texto:#EDEFF2; --suave:#A3A9B2; --linea:#2A2D31;
-    --mar:#A9BEDB; --mar-bg:#1B2536; --azul-claro:#7F9CC4; --anillo:#7D93B8; --pen:#FCA5A5; --pen-bg:#3A1714; --rev:#C4C9D0; --rev-bg:#26292D; --nota:#2A2117;
-    color-scheme: dark;
-  }
-  :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-  *,*::before,*::after{box-sizing:border-box}
-  html{scroll-padding-top:env(safe-area-inset-top,0px)}
-  body{margin:0;background:var(--fondo);color:var(--texto);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
-  main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
-  main.con-barra{padding-bottom:110px}
-  h1,h2,h3{margin:0;line-height:1.2}
-  button{font:inherit;color:inherit}
-  .oculto{display:none!important}
-  .cargando{opacity:.55;pointer-events:none}
-  .titulo-f{font-family:"Montserrat","Plus Jakarta Sans",sans-serif}
+  ],
 
-  /* Encabezado */
-  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
-  .marca{font-family:"Montserrat","Plus Jakarta Sans",sans-serif;font-weight:800;font-size:13px;color:var(--texto);letter-spacing:.08em;text-transform:uppercase;line-height:1.15}
-  .marca span{display:block;font-weight:600;font-size:10px;letter-spacing:.22em;color:var(--mar);margin-top:3px}
-  .refrescar{background:none;border:1.5px solid var(--linea);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--suave);cursor:pointer;flex:none}
-  .hola{font-family:"Montserrat","Plus Jakarta Sans",sans-serif;font-size:28px;font-weight:800;letter-spacing:-.02em;margin:2px 0 18px}
+  NMLS: '[NMLS DE MLA]',
 
-  /* Acceso */
-  .acceso{background:var(--tarjeta);border-radius:22px;padding:22px}
-  .acceso h1{font-family:"Montserrat","Plus Jakarta Sans",sans-serif;font-size:24px;font-weight:800;letter-spacing:-.01em}
-  .acceso p.intro{color:var(--suave);margin:6px 0 18px;font-size:15px}
-  .acceso label{display:block;font-size:13px;font-weight:600;color:var(--suave);margin-bottom:6px}
-  .acceso input{display:block;width:100%;font:inherit;font-size:24px;letter-spacing:.3em;text-align:center;color:var(--texto);background:var(--fondo);border:1.5px solid var(--linea);border-radius:14px;padding:14px}
-  .acceso input:focus{outline:none;border-color:var(--navy)}
-  .error{color:var(--pen);font-size:14px;margin:10px 0 0;min-height:20px}
-  .ayuda{color:var(--suave);font-size:13px;margin:12px 0 0;text-align:center}
-  .btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer;background:var(--navy);color:#fff}
-  .btn.ancho{width:100%;padding:15px;font-size:16px;border-radius:14px;margin-top:8px}
-  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn{color:#0B0B0C}}
-  :root[data-theme="dark"] .btn{color:#0B0B0C}
-  .btn.sec{background:none;color:var(--navy);border:1.5px solid var(--linea)}
+  // Seguridad: intentos de código fallidos antes de bloquear ese link por unos minutos
+  MAX_INTENTOS: 5,
+  BLOQUEO_MINUTOS: 15,
 
-  /* Hero */
-  .hero{background:var(--hero);color:#fff;border-radius:22px;padding:22px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
-  .anillo{width:92px;height:92px;position:relative}
-  .anillo svg{width:100%;height:100%;transform:rotate(-90deg)}
-  .anillo .base{stroke:rgba(255,255,255,.18)}
-  .anillo .lleno{stroke:var(--anillo);transition:stroke-dashoffset .8s ease}
-  .anillo .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1}
-  .anillo .num b{font-size:22px;font-weight:800;display:block;letter-spacing:-.02em}
-  .anillo .num small{font-size:10px;color:#B9C9DA;display:block;margin-top:4px}
-  .hero h2{font-family:"Montserrat","Plus Jakarta Sans",sans-serif;font-size:20px;font-weight:700;letter-spacing:-.01em}
-  .hero p{margin:6px 0 0;color:#C9D4E5;font-size:14px}
-  .alerta-corr{display:inline-block;margin-top:8px!important;background:#FDE7E5;color:#9B1C1C!important;font-weight:700;font-size:13px!important;padding:6px 10px;border-radius:10px}
-  .hero .ir{margin-top:12px;display:inline-flex;align-items:center;gap:6px;background:#fff;color:#111;border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer}
+  ZONA_HORARIA: 'America/New_York',
 
-  .datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 0}
-  .dato{background:var(--tarjeta);border-radius:16px;padding:14px 16px}
-  .dato small{display:block;color:var(--suave);font-size:13px}
-  .dato strong{font-size:17px;font-weight:700;color:var(--texto)}
-
-  /* Secciones */
-  .seccion{margin-top:28px}
-  .seccion > h2{font-family:"Montserrat","Plus Jakarta Sans",sans-serif;font-size:18px;font-weight:800;letter-spacing:-.01em;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .etapas{background:var(--tarjeta);border-radius:18px;padding:18px 16px}
-  :root{--verde:#1E4A85;--verde-bg:#E3ECF7;--verde-f:#3D6BA8;--amarillo:#C2410C;--amarillo-bg:#FFEDD5;--amarillo-f:#F59E0B;--rojo:#DC2626;--rojo-bg:#FEE2E2;--rojo-f:#EF4444}
-  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--verde:#A9BEDB;--verde-bg:#1B2536;--verde-f:#7F9CC4;--amarillo:#FDBA74;--amarillo-bg:#3A2410;--amarillo-f:#F59E0B;--rojo:#FCA5A5;--rojo-bg:#3A1714;--rojo-f:#EF4444}}
-  :root[data-theme="dark"]{--verde:#A9BEDB;--verde-bg:#1B2536;--verde-f:#7F9CC4;--amarillo:#FDBA74;--amarillo-bg:#3A2410;--amarillo-f:#F59E0B;--rojo:#FCA5A5;--rojo-bg:#3A1714;--rojo-f:#EF4444}
-  .cuenta{background:var(--tarjeta);border-radius:18px;padding:18px 16px}
-  .cuenta.verde{--c:var(--verde);--cbg:var(--verde-bg);--cf:var(--verde-f)} .cuenta.amarillo{--c:var(--amarillo);--cbg:var(--amarillo-bg);--cf:var(--amarillo-f)} .cuenta.rojo{--c:var(--rojo);--cbg:var(--rojo-bg);--cf:var(--rojo-f)}
-  .cuenta .fila1{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .cuenta .dias{display:flex;align-items:baseline;gap:8px}
-  .cuenta .dias b{font-family:"Montserrat","Plus Jakarta Sans",sans-serif;font-size:44px;font-weight:800;line-height:1;color:var(--c);letter-spacing:-.03em}
-  .cuenta .dias span{font-size:14px;font-weight:600;color:var(--suave);max-width:120px;line-height:1.25}
-  .cuenta .sem{flex:none;font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;background:var(--cbg);color:var(--c);text-transform:uppercase;letter-spacing:.06em}
-  .cuenta .msg-c{margin:12px 0 0;font-size:14px;font-weight:600}
-  .linea{position:relative;margin:22px 0 4px;height:10px;border-radius:999px;background:var(--linea);overflow:hidden}
-  .linea i{display:block;height:100%}
-  .linea .lleno-c{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--cf)}
-  .marcador{position:absolute;top:-7px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--tarjeta);border:4px solid var(--cf);box-shadow:0 2px 6px rgba(0,0,0,.18)}
-  .linea-wrap{position:relative}
-  .hoy-lbl{position:absolute;top:-22px;font-size:11px;font-weight:800;color:var(--c);transform:translateX(-50%);white-space:nowrap}
-  .escala{position:relative;height:16px;font-size:11px;color:var(--suave);margin-top:6px}
-  .escala span{position:absolute;top:0;white-space:nowrap}
-  .fin-fila{text-align:right;margin-top:6px}
-  .meta-pill{display:inline-flex;align-items:center;gap:7px;background:var(--navy);color:#fff;font-size:14px;font-weight:800;padding:7px 14px;border-radius:999px;letter-spacing:.01em}
-  .meta{position:absolute;right:-6px;top:-9px;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
-  .linea-wrap{margin-right:6px}
-  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .meta-pill,:root:not([data-theme="light"]) .meta{color:#0B0B0C}}
-  :root[data-theme="dark"] .meta-pill,:root[data-theme="dark"] .meta{color:#0B0B0C}
-  .fecha-c{font-size:13px;color:var(--suave);margin-top:10px}
-  .division{margin-top:28px}
-  .division > h2{font-family:"Montserrat","Plus Jakarta Sans",sans-serif;font-size:18px;font-weight:800;letter-spacing:-.01em}
-  .division > .expl{font-size:13px;color:var(--suave);margin:4px 0 0;padding-left:10px;border-left:3px solid var(--azul-claro)}
-  .riel{display:flex;align-items:center;gap:6px}
-  .riel i{flex:1;height:6px;border-radius:999px;background:var(--linea)}
-  .riel i.hecha{background:var(--azul-claro)}
-  .riel i.actual{background:linear-gradient(90deg,var(--azul-claro) 50%,var(--linea) 50%)}
-  .etapa-actual{margin-top:12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-  .etapa-actual b{font-size:16px}
-  .etapa-actual span{font-size:13px;color:var(--suave);white-space:nowrap}
-  .link{background:none;border:0;padding:4px 0;color:var(--navy);font-weight:600;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-  .lista-etapas{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
-  .lista-etapas li{display:flex;gap:10px;align-items:center;padding:6px 0;color:var(--suave)}
-  .lista-etapas li::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid var(--linea);flex:none}
-  .lista-etapas li.hecha{color:var(--texto)} .lista-etapas li.hecha::before{background:var(--azul-claro);border-color:var(--azul-claro)}
-  .lista-etapas li.actual{color:var(--texto);font-weight:700} .lista-etapas li.actual::before{border-color:var(--azul-claro);box-shadow:0 0 0 3px var(--mar-bg)}
-
-  .filtro{display:inline-flex;background:var(--tarjeta);border-radius:999px;padding:3px;gap:2px;font-family:"Plus Jakarta Sans",sans-serif}
-  .filtro button{border:0;background:none;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--suave);cursor:pointer}
-  .filtro button[aria-pressed="true"]{background:var(--navy);color:#fff}
-  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .filtro button[aria-pressed="true"]{color:#0B0B0C}}
-  :root[data-theme="dark"] .filtro button[aria-pressed="true"]{color:#0B0B0C}
-
-  /* Bloques */
-  details.bloque{background:var(--tarjeta);border-radius:18px;margin-top:10px;overflow:hidden}
-  details.bloque > summary{list-style:none;cursor:pointer;padding:16px;display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;align-items:center}
-  details.bloque > summary::-webkit-details-marker{display:none}
-  details.bloque > summary:focus-visible{outline:2px solid var(--navy);outline-offset:-2px;border-radius:18px}
-  .b-tit{font-weight:700;font-size:16px;min-width:0}
-  .b-sub{grid-column:1 / -1;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--suave)}
-  .mini{flex:1;max-width:140px;height:5px;border-radius:999px;background:var(--linea);overflow:hidden}
-  .mini span{display:block;height:100%;background:var(--azul-claro);border-radius:999px}
-  .chev{width:9px;height:9px;border-right:2px solid var(--suave);border-bottom:2px solid var(--suave);transform:rotate(45deg);margin:-4px 4px 0;transition:transform .2s}
-  details[open] > summary .chev{transform:rotate(-135deg);margin-top:4px}
-  .cuerpo{padding:0 16px 8px;border-top:1px solid var(--linea)}
-  .doc{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid var(--linea)}
-  .doc:last-child{border-bottom:0}
-  .doc .n{font-size:15px}
-  .doc .nota{display:block;margin-top:6px;font-size:13px;color:var(--pen);background:var(--nota);padding:7px 10px;border-radius:10px}
-  .pill{flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
-  .Pendiente{background:var(--pen-bg);color:var(--pen)}
-  .Corregir{background:var(--rojo-bg);color:var(--rojo)}
-  .doc.corr .nota{color:var(--rojo);background:var(--rojo-bg)}
-  .Revision{background:var(--rev-bg);color:var(--rev)}
-  .Aprobado{background:var(--mar-bg);color:var(--mar)}
-  .pill.Aprobado{background:var(--mar);color:#fff}
-  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pill.Aprobado{color:#0B0B0C}}
-  :root[data-theme="dark"] .pill.Aprobado{color:#0B0B0C}
-  .vacio{background:var(--tarjeta);border-radius:18px;padding:18px;margin-top:10px;color:var(--suave);font-size:14px}
-
-  /* Propiedades */
-  .grupo-prop{font-size:15px;font-weight:800;color:var(--texto);margin:20px 0 0}
-  .subt{font-size:13px;color:var(--suave);margin:2px 0 0}
-  .resumen{padding:12px 0 4px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-  .resumen b{color:var(--suave);font-weight:600}
-  .form{padding:12px 0 6px}
-  .form label{display:block;font-size:13px;font-weight:600;color:var(--suave);margin-bottom:4px}
-  .form input{display:block;width:100%;font:inherit;font-size:16px;color:var(--texto);background:var(--fondo);border:1.5px solid var(--linea);border-radius:12px;padding:12px 14px;margin-bottom:12px}
-  .form input:focus{outline:none;border-color:var(--navy)}
-  .fila-botones{display:flex;gap:8px}
-  .msg{font-size:13px;margin:8px 0 0;min-height:18px}
-  .nueva{background:var(--tarjeta);border-radius:18px;margin-top:10px;padding:14px 16px 8px}
-  .agregar{width:100%;margin-top:10px;background:none;border:1.5px dashed var(--sobre-navy);border-radius:18px;padding:14px;color:var(--navy);font-weight:700;font-size:14px;cursor:pointer}
-  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .agregar{border-color:var(--linea)}}
-  :root[data-theme="dark"] .agregar{border-color:var(--linea)}
-
-  /* Equipo */
-  .persona{background:var(--tarjeta);border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
-  .ini{width:42px;height:42px;border-radius:50%;background:var(--mar-bg);color:var(--mar);display:grid;place-items:center;font-weight:800;flex:none}
-  .persona .q{flex:1;min-width:140px}
-  .persona .q b{display:block;font-size:15px}
-  .persona .q small{color:var(--suave);font-size:13px}
-  .persona .acc{display:flex;gap:6px}
-  .persona a{flex:none;font-size:13px;font-weight:700;color:var(--navy);text-decoration:none;border:1.5px solid var(--linea);border-radius:999px;padding:7px 12px}
-
-  /* Pie legal */
-  footer{margin-top:28px;font-size:12px;color:var(--suave);text-align:center;line-height:1.55}
-  footer a{color:inherit;text-decoration:underline}
-  .disclosure{margin:12px auto 0;max-width:640px;font-size:11px;text-align:justify;text-align-last:center;hyphens:auto}
-  .ny{font-size:11px;margin-top:2px}
-  .eho{display:flex;flex-direction:column;align-items:center;margin:14px 0 8px}
-  .eho-t{font-size:6.5px;font-weight:700;line-height:1.15;letter-spacing:.04em;margin-top:2px}
-  .lic{font-size:11px;margin-top:4px}
-
-  /* Barra fija para subir */
-  .barra-subir{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--fondo) 70%,transparent);z-index:5}
-  .barra-subir a{display:flex;justify-content:center;align-items:center;gap:8px;max-width:528px;margin:0 auto;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;border-radius:16px;padding:15px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .barra-subir a{color:#0B0B0C}}
-  :root[data-theme="dark"] .barra-subir a{color:#0B0B0C}
-  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
-
-  :root{--rojo:#C81E1E;--rojo-bg:#FDE2E2;--rojo-f:#E02424;--amarillo:#C81E1E;--amarillo-bg:#FDE2E2;--amarillo-f:#E02424}
-  .cuenta.amarillo .sem,.cuenta.rojo .sem{background:var(--cf);color:#fff}
-  .cuenta.amarillo .dias b,.cuenta.rojo .dias b{color:var(--cf)}
-  .pill.Corregir{background:var(--rojo-f);color:#fff}
-  .doc.corr .nota{color:#fff;background:var(--rojo-f)}
-  .alerta-corr{background:#E02424!important;color:#fff!important}
-
-  /* Recuadro principal en gris sobrio */
-  .hero{background:#E4E7EC;color:var(--texto)}
-  .hero p{color:var(--suave)}
-  .anillo .base{stroke:#C9CFD8}
-  .anillo .lleno{stroke:var(--navy)}
-  .anillo .num small{color:var(--suave)}
-  .hero .ir{background:var(--navy);color:#fff}
-  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hero{background:#22262C}
-    :root:not([data-theme="light"]) .anillo .base{stroke:#3A4048} :root:not([data-theme="light"]) .hero .ir{color:#0B0B0C}}
-  :root[data-theme="dark"] .hero{background:#22262C} :root[data-theme="dark"] .anillo .base{stroke:#3A4048} :root[data-theme="dark"] .hero .ir{color:#0B0B0C}
-
-  .hero{gap:20px}
-  .anillo{width:124px;height:124px}
-  .anillo .num b{font-size:30px}
-  .anillo .num small{font-size:12px}
-  @media (max-width:360px){.anillo{width:104px;height:104px}.anillo .num b{font-size:26px}}
-
-  .hero{background:var(--tarjeta)}
-  .anillo .base{stroke:#E6E9EE}
-  .anillo .lleno{stroke:var(--navy)}
-  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hero{background:var(--tarjeta)} :root:not([data-theme="light"]) .anillo .base{stroke:#2E333A}}
-  :root[data-theme="dark"] .hero{background:var(--tarjeta)} :root[data-theme="dark"] .anillo .base{stroke:#2E333A}
-
-  /* Divisiones de propiedades más aireadas y sutiles */
-  .division{margin-top:40px}
-  .division > h2{font-size:17px;font-weight:700}
-  .division > .expl{border-left:0;padding-left:0;margin:6px 0 14px;font-size:13px;line-height:1.5;color:var(--suave);font-weight:400}
-  .division details.bloque{margin-top:12px}
-  .division .agregar{margin-top:12px}
-</style>
-</head>
-<body>
-<main id="app"></main>
-<div class="barra-subir oculto" id="barra"><a href="#" id="subir" target="_blank" rel="noopener"></a></div>
-
-<script>
-var API_URL = 'https://script.google.com/macros/s/AKfycbys4KDIrbsHfl1kKYP8V3YjDoTzSq8o8uWv2EaTwWj7uTForHFO5C70d4SZlmA3hFCpyQ/exec';
-var PORTAL_ID = (new URLSearchParams(window.location.search).get('c') || '').replace(/[^A-Za-z0-9]/g,'').slice(0,20);
-var codigoGuardado = '';
-var ABIERTOS = {}, SOLO_FALTA = false, EDITANDO = {}, AGREGANDO = null, VER_ETAPAS = false;
-
-/* Títulos de secciones: en inglés para todos los clientes */
-var SEC = {cierre:'Your Closing', prestamo:'Your Loan', docs:'Your Documents', props:'Properties', principal:'Primary Residence',
-           us:'U.S. Properties', otras:'Other Properties', equipo:'Your MLA Team'};
-
-var T = {
-  es:{titulo:'Tu portal de préstamo',intro:'Revisa qué documentos faltan y en qué etapa va tu proceso.',
-      codigo:'Código de acceso',entrar:'Entrar',ayudaCodigo:'Código personal e intransferible, de uso exclusivo para este portal.',
-      errCodigo:'El código no es correcto. Revísalo e intenta de nuevo.',errBloq:'Demasiados intentos. Espera unos minutos e intenta de nuevo.',
-      errInactivo:'Este portal ya no está activo. Si necesitas algo, escríbenos.',errLink:'Este link no está completo. Usa el link que te enviamos.',errRed:'No pudimos conectar. Revisa tu internet e intenta de nuevo.',
-      hola:'Hola, ',actualizar:'Actualizar',aprobadosAn:'recibidos',detalle:'Aceptados: {a} · En revisión: {r}',falta1:'Te falta 1 documento',faltanN:'Te faltan {n} documentos',todoListo:'¡Ya tenemos todo!',todoListoSub:'Te avisaremos cualquier novedad antes de tu cierre.',verFalta:'Ver qué falta',
-      monto:'Monto del préstamo',cierre:'Cierre estimado',paso:'Paso {a} de {b}',verEtapas:'Ver todas las etapas',ocultarEtapas:'Ocultar etapas',
-      todos:'Todos',loQueFalta:'Lo que falta',nadaFalta:'En estos bloques no te falta nada. Revisa tus propiedades más abajo.',
-      bFalta1:'Falta 1',bFaltanN:'Faltan {n}',completo:'Completo',enRev:'En revisión',bAprob:'{a} de {b} recibidos',
-      estados:{'Pendiente':'Pendiente','Revision':'En revisión','Aprobado':'Aprobado','Corregir':'No aceptado'},bCorr1:'1 por corregir',bCorrN:'{n} por corregir',corrHero:'{n} no fueron aceptados: revisa la nota y vuelve a enviarlos.',corrHero1:'1 no fue aceptado: revisa la nota y vuelve a enviarlo.',
-      propsIntro:'Escribe la dirección y el valor aproximado de cada una. Sus documentos están adentro.',g1:'Real Estate Properties in Your Home Country',g1exp:'Incluye tu casa principal. Solo propiedades a tu nombre, no de una corporación.',g2:'USA Real Estate Properties',g2exp:'Listado de propiedades dentro de los EE.UU. que estén a tu nombre o a nombre de una corporación.',agregarPais:'+ Agregar propiedad en tu país',dias:'días para tu cierre',dia:'día para tu cierre',hoyCierre:'Tu cierre es hoy',pasado:'La fecha de cierre ya pasó',sem:{verde:'Al día',amarillo:'Atención',rojo:'Urgente',pend:'Pendiente'},msgVerde:'Te faltan documentos. Envíalos cuanto antes para llegar a tiempo a tu cierre.',msgAmarillo:'Tu cierre se acerca. Envía los documentos que faltan esta semana.',msgRojo:'Tu cierre está muy cerca. Necesitamos los documentos que faltan de inmediato.',msgListo:'Ya tenemos lo que necesitamos de ti. ¡Vamos muy bien!',hoy:'Hoy',cierreCorto:'Cierre',otrasSub:'Propiedades que estén a tu nombre.',sinProps:'Si no tienes propiedades aquí, puedes dejar esta parte vacía.',
-      direccion:'Dirección completa',valor:'Valor aproximado',phValor:'Ej.: USD 350,000',guardar:'Guardar',editar:'Editar',cancelar:'Cancelar',
-      agregarUS:'+ Agregar propiedad en USA',agregarOtra:'+ Agregar otra propiedad',agregarBtn:'Agregar propiedad',nueva:'Nueva propiedad',
-      errDir:'Escribe la dirección completa.',errMax:'Ya llegaste al máximo de propiedades. Escríbenos si tienes más.',errGuardar:'No se pudo guardar. Intenta de nuevo.',
-      subir:'Subir documentos',privado:'Este portal es privado. No compartas tu link ni tu código.',privLink:'Política de privacidad'},
-  en:{titulo:'Your loan portal',intro:'See which documents are missing and where your loan stands.',
-      codigo:'Access code',entrar:'Enter',ayudaCodigo:'Personal, non-transferable code for exclusive use of this portal.',
-      errCodigo:'That code is not correct. Please check it and try again.',errBloq:'Too many attempts. Please wait a few minutes and try again.',
-      errInactivo:'This portal is no longer active. Contact us if you need anything.',errLink:'This link is incomplete. Please use the link we sent you.',errRed:'We could not connect. Check your internet and try again.',
-      hola:'Hi, ',actualizar:'Refresh',aprobadosAn:'received',detalle:'Accepted: {a} · In review: {r}',falta1:'1 document missing',faltanN:'{n} documents missing',todoListo:'We have everything!',todoListoSub:'We will let you know of any updates before your closing.',verFalta:'See what’s missing',
-      monto:'Loan amount',cierre:'Estimated closing',paso:'Step {a} of {b}',verEtapas:'See all stages',ocultarEtapas:'Hide stages',
-      todos:'All',loQueFalta:'Missing',nadaFalta:'Nothing missing in these sections. Check your properties below.',
-      bFalta1:'1 missing',bFaltanN:'{n} missing',completo:'Complete',enRev:'In review',bAprob:'{a} of {b} received',
-      estados:{'Pendiente':'Pending','Revision':'In review','Aprobado':'Approved','Corregir':'Not accepted'},bCorr1:'1 to fix',bCorrN:'{n} to fix',corrHero:'{n} were not accepted: read the note and send them again.',corrHero1:'1 was not accepted: read the note and send it again.',
-      propsIntro:'Enter the address and approximate value of each one. Its documents are inside.',g1:'Real Estate Properties in Your Home Country',g1exp:'Includes your primary residence. Only properties in your own name, not owned by a company.',g2:'USA Real Estate Properties',g2exp:'List of properties within the USA that are in your own name or owned by a company.',agregarPais:'+ Add a property in your country',dias:'days until your closing',dia:'day until your closing',hoyCierre:'Your closing is today',pasado:'The closing date has passed',sem:{verde:'Up to date',amarillo:'Heads up',rojo:'Urgent',pend:'Pending'},msgVerde:'Some documents are still missing. Send them soon so you reach your closing on time.',msgAmarillo:'Your closing is coming up. Please send the missing documents this week.',msgRojo:'Your closing is very close. We need the missing documents right away.',msgListo:'We have everything we need from you. Great job!',hoy:'Today',cierreCorto:'Closing',otrasSub:'Properties in your name.',sinProps:'If you don’t have any, you can leave this section empty.',
-      direccion:'Full address',valor:'Approximate value',phValor:'E.g. USD 350,000',guardar:'Save',editar:'Edit',cancelar:'Cancel',
-      agregarUS:'+ Add a property in the USA',agregarOtra:'+ Add another property',agregarBtn:'Add property',nueva:'New property',
-      errDir:'Please enter the full address.',errMax:'You have reached the maximum number of properties. Contact us if you have more.',errGuardar:'Could not save. Please try again.',
-      subir:'Upload documents',privado:'This portal is private. Do not share your link or code.',privLink:'Privacy Policy'}
+  // Propiedades que escribe el cliente
+  AVISO_PROPIEDADES: 'operations@miamilendingadvisors.com, daniela@miamilendingadvisors.com',
+  MAX_PROPIEDADES: 10,
+  // Documentos que aparecen solos al agregar una propiedad, según dónde está
+  DOCS_PAIS_ES: [
+    'Factura del impuesto predial (si aplica)',
+    'Último estado de cuenta de la hipoteca (si aplica)',
+    'Último recibo de administración (si aplica)'
+  ],
+  DOCS_PAIS_EN: [
+    'Property tax bill (if applicable)',
+    'Latest mortgage statement (if applicable)',
+    'Latest HOA / building fee receipt (if applicable)'
+  ],
+  DOCS_USA_ES: [
+    'Factura del impuesto a la propiedad (property tax bill)',
+    'Último estado de cuenta de la hipoteca (si aplica)',
+    'Último estado de cuenta del HOA (si aplica)',
+    'Póliza de seguro de la propiedad (homeowners insurance)'
+  ],
+  DOCS_USA_EN: [
+    'Property tax bill',
+    'Latest mortgage statement (if applicable)',
+    'Latest HOA statement (if applicable)',
+    'Homeowners insurance policy'
+  ]
 };
-var ETAPAS = ['Solicitud recibida','Reunión de documentos','Enviado al banco','Avalúo y condiciones','Aprobación final','Cierre'];
-var ETAPAS_VER = ['Solicitud recibida','Recopilación de documentos','Análisis de crédito','Avalúo y condiciones','Aprobación final','Cierre'];
-var ETAPAS_EN = ['Application received','Document collection','Underwriting','Appraisal and conditions','Final approval','Closing'];
-var CATEGORIAS_EN = {'Identificación':'Personal Documents','Ingresos':'Income','Fondos':'Assets','Empresa (LLC)':'Corporate Documents (LLC)','Compra':'Property Purchase','Otras propiedades':'Other Properties','Para firmar':'Documents to Sign'};
 
-function el(tag,clase,texto){var n=document.createElement(tag);if(clase)n.className=clase;if(texto!=null)n.textContent=texto;return n;}
-function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();}
-function claseEstado(e){var n=norm(e);if(n.indexOf('no acept')>-1||n.indexOf('rechaz')>-1||n.indexOf('correc')>-1||n.indexOf('not accept')>-1)return 'Corregir';return n.indexOf('aprob')===0?'Aprobado':(n.indexOf('revis')>-1?'Revision':'Pendiente');}
-function falta(e){var c=claseEstado(e);return c==='Pendiente'||c==='Corregir';}
-function fmt(s,o){return s.replace(/\{(\w+)\}/g,function(_,k){return o[k];});}
-function fechaBonita(iso,idioma){if(!iso)return '—';var p=iso.split('-');var d=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));
-  return d.toLocaleDateString(idioma==='en'?'en-US':'es-ES',{day:'numeric',month:'long',year:'numeric'});}
-function fechaCorta(iso,idioma){var p=iso.split('-');var d=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));
-  return (idioma==='en'?'Closing · ':'Cierre · ')+d.toLocaleDateString(idioma==='en'?'en-US':'es-ES',{day:'numeric',month:'short'}).replace('.','');}
-function dinero(n){return n?'USD '+Math.round(n).toLocaleString('en-US'):'—';}
-function contar(l,c){return l.filter(function(x){return claseEstado(x.estado)===c;}).length;}
+/* ---------- Página ---------- */
 
-/* ---------- Conexión ---------- */
-function pedir(codigo, listo){
-  fetch(API_URL,{method:'POST',credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify({c:PORTAL_ID,codigo:codigo})})
-  .then(function(r){return r.json();})
-  .then(function(r){listo(r&&typeof r.ok==='boolean'?r:{ok:false,motivo:'red'});})
-  .catch(function(){listo({ok:false,motivo:'red'});});
-}
-function accion(datos, listo){
-  datos.c=PORTAL_ID; datos.codigo=codigoGuardado;
-  fetch(API_URL,{method:'POST',credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(datos)})
-  .then(function(r){return r.json();})
-  .then(function(r){listo(r&&typeof r.ok==='boolean'?r:{ok:false,motivo:'red'});})
-  .catch(function(){listo({ok:false,motivo:'red'});});
-}
-
-/* ---------- Pantalla de acceso ---------- */
-function encabezado(app,derecha){
-  var top=el('div','top'); var m=el('div','marca','Miami Lending Advisors'); m.appendChild(el('span',null,'Portal Borrower')); top.appendChild(m);
-  if(derecha) top.appendChild(derecha); app.appendChild(top);
-}
-function pantallaAcceso(mensaje){
-  var t=T.es, app=document.getElementById('app'); app.innerHTML=''; app.className='';
-  document.getElementById('barra').classList.add('oculto');
-  encabezado(app);
-  var c=el('section','acceso'); c.appendChild(el('h1',null,t.titulo)); c.appendChild(el('p','intro',t.intro));
-  var lab=el('label',null,t.codigo); lab.htmlFor='codigo'; c.appendChild(lab);
-  var inp=el('input'); inp.id='codigo'; inp.type='text'; inp.inputMode='numeric'; inp.autocomplete='one-time-code'; inp.maxLength=6; inp.placeholder='••••••'; c.appendChild(inp);
-  var err=el('p','error',mensaje||''); err.setAttribute('role','alert'); c.appendChild(err);
-  var b=el('button','btn ancho',t.entrar); b.type='button'; c.appendChild(b);
-  c.appendChild(el('p','ayuda',t.ayudaCodigo)); app.appendChild(c);
-  app.appendChild(pie(t));
-  if(!PORTAL_ID){err.textContent=t.errLink;b.disabled=true;return;}
-  function enviar(){var cod=inp.value.replace(/\D/g,''); if(cod.length<6){err.textContent=t.errCodigo;return;}
-    c.classList.add('cargando'); pedir(cod,function(r){c.classList.remove('cargando');
-      if(r.ok){codigoGuardado=cod;pantallaPortal(r.portal);}
-      else{err.textContent=r.motivo==='bloqueado'?t.errBloq:(r.motivo==='inactivo'?t.errInactivo:(r.motivo==='red'?t.errRed:t.errCodigo));}});}
-  b.addEventListener('click',enviar); inp.addEventListener('keydown',function(e){if(e.key==='Enter')enviar();}); inp.focus();
-}
-
-/* ---------- Bloques que se despliegan ---------- */
-function bloque(clave,titulo,docs,t,extra){
-  var visibles=SOLO_FALTA?docs.filter(function(d){return falta(d.estado);}):docs;
-  if(SOLO_FALTA && !visibles.length && !extra) return null;
-  var det=el('details','bloque'); if(ABIERTOS[clave]) det.open=true;
-  det.addEventListener('toggle',function(){ABIERTOS[clave]=det.open;});
-  var s=el('summary'); s.appendChild(el('span','b-tit',titulo));
-  var corr=contar(docs,'Corregir'), pend=contar(docs,'Pendiente')+corr, apr=contar(docs,'Aprobado');
-  if(docs.length){
-    s.appendChild(corr? el('span','pill Corregir', corr===1?t.bCorr1:fmt(t.bCorrN,{n:corr})) : pend? el('span','pill Pendiente', pend===1?t.bFalta1:fmt(t.bFaltanN,{n:pend}))
-                      : (apr===docs.length? el('span','pill Aprobado',t.completo) : el('span','pill Revision',t.enRev)));
-  } else s.appendChild(el('span'));
-  s.appendChild(el('span','chev'));
-  if(docs.length){
-    var sub=el('div','b-sub'); var mini=el('div','mini'); var f=el('span'); var recB=docs.length-pend; f.style.width=Math.round(recB/docs.length*100)+'%'; mini.appendChild(f);
-    sub.appendChild(mini); sub.appendChild(el('span',null,fmt(t.bAprob,{a:recB,b:docs.length}))); s.appendChild(sub);
+function doGet(e) {
+  // Modo conexión: lo usa la página de GitHub para pedir los datos del cliente
+  if (e && e.parameter && e.parameter.api === '1') {
+    let respuesta;
+    try {
+      respuesta = abrirPortal(e.parameter.c, e.parameter.codigo);
+    } catch (err) {
+      respuesta = { ok: false, motivo: 'error', detalle: String(err && err.message || err) };
+    }
+    return ContentService.createTextOutput(JSON.stringify(respuesta))
+      .setMimeType(ContentService.MimeType.JSON);
   }
-  det.appendChild(s);
-  var c=el('div','cuerpo'); if(extra) c.appendChild(extra);
-  visibles.forEach(function(d){
-    var r=el('div','doc'+(claseEstado(d.estado)==='Corregir'?' corr':'')); var n=el('div','n',d.nombre); if(d.nota) n.appendChild(el('span','nota',d.nota));
-    var ce=claseEstado(d.estado); r.appendChild(n); r.appendChild(el('span','pill '+ce,t.estados[ce])); c.appendChild(r);
-  });
-  det.appendChild(c); return det;
+  const plantilla = HtmlService.createTemplateFromFile('Index');
+  const id = (e && e.parameter && e.parameter.c) ? String(e.parameter.c) : '';
+  plantilla.portalId = id.replace(/[^A-Za-z0-9]/g, '').slice(0, 20);
+  return plantilla.evaluate()
+    .setTitle('Portal de préstamo · Miami Lending Advisors')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
-/* ---------- Propiedades ---------- */
-function formulario(prop,t,tipo,nueva,alCancelar){
-  var f=el('div','form'), sufijo=prop.id||('n'+tipo);
-  var l1=el('label',null,t.direccion); var i1=el('input'); i1.type='text'; i1.maxLength=300; i1.id='dir_'+sufijo; l1.htmlFor=i1.id; i1.value=prop.direccion||''; i1.autocomplete='street-address';
-  var l2=el('label',null,t.valor); var i2=el('input'); i2.type='text'; i2.maxLength=60; i2.id='val_'+sufijo; l2.htmlFor=i2.id; i2.value=prop.valor||''; i2.placeholder=t.phValor;
-  f.appendChild(l1);f.appendChild(i1);f.appendChild(l2);f.appendChild(i2);
-  var fb=el('div','fila-botones'); var g=el('button','btn',(nueva&&tipo!=='Principal')?t.agregarBtn:t.guardar); g.type='button'; fb.appendChild(g);
-  if(alCancelar){var c=el('button','btn sec',t.cancelar); c.type='button'; c.addEventListener('click',alCancelar); fb.appendChild(c);}
-  f.appendChild(fb);
-  var msg=el('p','msg'); msg.setAttribute('aria-live','polite'); f.appendChild(msg);
-  g.addEventListener('click',function(){
-    var dir=i1.value.trim(); if(!dir){msg.style.color='var(--pen)'; msg.textContent=t.errDir; i1.focus(); return;}
-    f.classList.add('cargando'); msg.textContent='';
-    accion({accion:nueva?'agregarPropiedad':'guardarPropiedad',tipo:tipo,propiedad:prop.id||'',direccion:dir,valor:i2.value.trim()},function(r){
-      f.classList.remove('cargando');
-      if(r.ok&&(!r.portal||!r.portal.propiedades)) r={ok:false,motivo:'version'};
-      if(r.ok){ if(prop.id){EDITANDO[prop.id]=false; ABIERTOS['p_'+prop.id]=true;} AGREGANDO=null; pantallaPortal(r.portal,true); }
-      else { msg.style.color='var(--pen)'; msg.textContent=r.motivo==='maxPropiedades'?t.errMax:t.errGuardar; }
+/* ---------- Para la página publicada en GitHub ---------- */
+
+function doPost(e) {
+  let respuesta;
+  try {
+    const datos = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (datos.accion === 'guardarPropiedad' || datos.accion === 'agregarPropiedad') {
+      respuesta = accionPropiedad(datos);
+    } else {
+      respuesta = abrirPortal(datos.c, datos.codigo);
+    }
+  } catch (err) {
+    respuesta = { ok: false, motivo: 'error', detalle: String(err && err.message || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(respuesta))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ---------- Lo que llama la página ---------- */
+
+function abrirPortal(portalId, codigo) {
+  const v = verificar_(portalId, codigo);
+  if (!v.ok) return v;
+  // Todo portal tiene su Residencia principal con sus documentos
+  if (!v.datos.propiedades.some(function (p) { return p.tipo === 'Principal'; })) {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      const fresco = buscarCliente_(v.portalId);
+      if (!fresco.propiedades.some(function (p) { return p.tipo === 'Principal'; })) {
+        crearPropiedad_(SpreadsheetApp.openById(CONFIG.SHEET_ID), v.portalId, fresco, 'Principal', '', '', 'Sistema');
+        SpreadsheetApp.flush();
+      }
+    } finally {
+      lock.releaseLock();
+    }
+    v.datos = buscarCliente_(v.portalId);
+  }
+  return { ok: true, portal: armarRespuesta_(v.datos) };
+}
+
+// Revisa link, código y que el portal esté activo. Lo usan abrir y guardar.
+function verificar_(portalId, codigo) {
+  portalId = String(portalId || '').replace(/[^A-Za-z0-9]/g, '');
+  codigo = String(codigo || '').replace(/\D/g, '');
+  if (!portalId) return { ok: false, motivo: 'link' };
+
+  const cache = CacheService.getScriptCache();
+  const llave = 'intentos_' + portalId;
+  const intentos = Number(cache.get(llave) || 0);
+  if (intentos >= CONFIG.MAX_INTENTOS) return { ok: false, motivo: 'bloqueado' };
+
+  const datos = buscarCliente_(portalId);
+  const codigoGuardado = datos ? String(datos.cliente['Código de acceso']).replace(/\D/g, '') : '';
+
+  if (!datos || !codigo || codigo !== codigoGuardado) {
+    cache.put(llave, String(intentos + 1), CONFIG.BLOQUEO_MINUTOS * 60);
+    Utilities.sleep(700);
+    return { ok: false, motivo: 'codigo' };
+  }
+
+  const activo = String(datos.cliente['Portal activo']).trim().toUpperCase();
+  if (activo !== 'SÍ' && activo !== 'SI') return { ok: false, motivo: 'inactivo' };
+
+  cache.remove(llave);
+  return { ok: true, portalId: portalId, datos: datos };
+}
+
+/* ---------- Propiedades que escribe el cliente ---------- */
+
+function accionPropiedad(datos) {
+  const v = verificar_(datos.c, datos.codigo);
+  if (!v.ok) return v;
+
+  const direccion = limpiar_(datos.direccion, 300);
+  const valor = limpiar_(datos.valor, 60);
+  if (!direccion) return { ok: false, motivo: 'faltaDireccion' };
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const libro = SpreadsheetApp.openById(CONFIG.SHEET_ID);
+    const hojaProp = hojaPropiedades_(libro);
+    const hoy = Utilities.formatDate(new Date(), CONFIG.ZONA_HORARIA, 'yyyy-MM-dd');
+    const cliente = String(v.datos.cliente['Cliente'] || '').trim();
+    const idioma = String(v.datos.cliente['Idioma']).toLowerCase().indexOf('ingl') === 0 ? 'en' : 'es';
+    let nombrePropiedad = '';
+    let esNueva = false;
+
+    if (datos.accion === 'guardarPropiedad') {
+      const propId = String(datos.propiedad || '').replace(/[^A-Za-z0-9]/g, '');
+      const valores = hojaProp.getDataRange().getValues();
+      const enc = valores[0].map(function (h) { return String(h).trim(); });
+      const cP = enc.indexOf('Portal ID'), cI = enc.indexOf('Propiedad ID'), cN = enc.indexOf('Nombre');
+      const cD = enc.indexOf('Dirección'), cV = enc.indexOf('Valor aproximado'), cU = enc.indexOf('Última actualización');
+      let fila = -1;
+      for (let i = 1; i < valores.length; i++) {
+        if (String(valores[i][cP]).trim() === v.portalId && String(valores[i][cI]).trim() === propId) { fila = i + 1; break; }
+      }
+      if (fila === -1) return { ok: false, motivo: 'propiedad' };
+      nombrePropiedad = String(valores[fila - 1][cN] || '');
+      hojaProp.getRange(fila, cD + 1).setValue(direccion);
+      hojaProp.getRange(fila, cV + 1).setValue(valor);
+      if (cU > -1) hojaProp.getRange(fila, cU + 1).setValue(hoy);
+    } else {
+      if (v.datos.propiedades.length >= CONFIG.MAX_PROPIEDADES) return { ok: false, motivo: 'maxPropiedades' };
+      nombrePropiedad = crearPropiedad_(libro, v.portalId, v.datos, datos.tipo, direccion, valor, 'Cliente');
+      esNueva = true;
+    }
+    SpreadsheetApp.flush();
+    avisarPropiedad_(cliente, nombrePropiedad, direccion, valor, esNueva);
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true, portal: armarRespuesta_(buscarCliente_(v.portalId)) };
+}
+
+// Crea una propiedad con sus documentos de siempre. Devuelve el nombre que le puso.
+function crearPropiedad_(libro, portalId, datosCliente, tipo, direccion, valor, agregadaPor) {
+  const existentes = datosCliente.propiedades;
+  const idioma = String(datosCliente.cliente['Idioma']).toLowerCase().indexOf('ingl') === 0 ? 'en' : 'es';
+  tipo = ['Principal', 'EE.UU.', 'País'].indexOf(tipo) > -1 ? tipo : 'País';
+  if (tipo === 'Principal' && existentes.some(function (p) { return p.tipo === 'Principal'; })) tipo = 'País';
+  const k = existentes.filter(function (p) { return p.tipo === tipo; }).length + 1;
+  let nombre;
+  if (tipo === 'Principal') nombre = 'Primary Residence';
+  else if (tipo === 'EE.UU.') nombre = 'U.S. Property ' + k;
+  else nombre = 'Other Property ' + k;
+
+  const propId = idAzar_(8);
+  const orden = tipo === 'Principal' ? 0 : existentes.reduce(function (m, p) { return Math.max(m, p.orden); }, 0) + 1;
+  agregarFila_(hojaPropiedades_(libro), {
+    'Portal ID': portalId, 'Propiedad ID': propId, 'Nombre': nombre,
+    'Dirección': direccion, 'Valor aproximado': valor, 'Orden': orden,
+    'Agregada por': agregadaPor,
+    'Última actualización': Utilities.formatDate(new Date(), CONFIG.ZONA_HORARIA, 'yyyy-MM-dd'),
+    'Tipo': tipo
+  });
+  const hojaDocs = libro.getSheetByName('Documentos');
+  const maxOrden = datosCliente.documentos.reduce(function (m, d) { return Math.max(m, Number(d['Orden']) || 0); }, 0);
+  const lista = tipo === 'EE.UU.' ? (idioma === 'en' ? CONFIG.DOCS_USA_EN : CONFIG.DOCS_USA_ES)
+                                  : (idioma === 'en' ? CONFIG.DOCS_PAIS_EN : CONFIG.DOCS_PAIS_ES);
+  lista.forEach(function (doc, i) {
+    agregarFila_(hojaDocs, {
+      'Portal ID': portalId, 'Documento': doc, 'Categoría': 'Otras propiedades',
+      'Estado': 'Pendiente', 'Nota para el cliente': '', 'Orden': maxOrden + i + 1, 'Propiedad': propId
     });
   });
-  return f;
-}
-function propiedad(p,docs,t){
-  var tipo=p.tipo||'País';
-  var titulo=(tipo==='Principal'?SEC.principal:p.nombre)+(p.direccion?': '+p.direccion:'');
-  var clave='p_'+p.id, extra;
-  if(p.direccion && !EDITANDO[p.id]){
-    extra=el('div','resumen'); var sp=el('span'); sp.appendChild(el('b',null,t.valor+': ')); sp.appendChild(document.createTextNode(p.valor||'—'));
-    var ed=el('button','link',t.editar); ed.type='button'; ed.addEventListener('click',function(){EDITANDO[p.id]=true; ABIERTOS[clave]=true; pintar();});
-    extra.appendChild(sp); extra.appendChild(ed);
-  } else {
-    if(!p.direccion && ABIERTOS[clave]===undefined) ABIERTOS[clave]=true;
-    extra=formulario(p,t,tipo,false,p.direccion?function(){EDITANDO[p.id]=false;pintar();}:null);
-  }
-  return bloque(clave,titulo,docs,t,extra);
+  return nombre;
 }
 
-/* ---------- Portal ---------- */
-var PORTAL=null;
-function pantallaPortal(p, mantener){ PORTAL=p; pintar(); if(!mantener) window.scrollTo(0,0); }
-function pintar(){
-  var p=PORTAL, en=p.idioma==='en', t=en?T.en:T.es;
-  document.documentElement.lang=en?'en':'es';
-  var app=document.getElementById('app'); app.innerHTML='';
-  var docs=p.documentos||[], props=p.propiedades||[], ids=props.map(function(x){return x.id;});
-  var generales=docs.filter(function(x){return !x.propiedad||ids.indexOf(x.propiedad)===-1;});
-  var apr=contar(docs,'Aprobado'), rev=contar(docs,'Revision'), corr=contar(docs,'Corregir'), pend=contar(docs,'Pendiente')+corr, rec=apr+rev;
-
-  var rf=el('button','refrescar',t.actualizar); rf.type='button';
-  rf.addEventListener('click',function(){rf.classList.add('cargando'); pedir(codigoGuardado,function(r){ if(r.ok) pantallaPortal(r.portal,true); else pantallaAcceso(); });});
-  encabezado(app,rf);
-  var nombre=String(p.cliente||'').split(/\s+y\s+|\s+and\s+|\s*&\s*/i).map(function(x){var w=x.trim().split(/\s+/);return w.length>2?w.slice(0,-1).join(' '):w[0];}).join(en?' & ':' y ');
-  app.appendChild(el('h1','hola',t.hola+nombre));
-
-  // Lo que falta
-  var hero=el('section','hero'); var an=el('div','anillo'); var R=38, C=2*Math.PI*R, pct=docs.length?rec/docs.length:0;
-  an.innerHTML='<svg viewBox="0 0 92 92" aria-hidden="true"><circle class="base" cx="46" cy="46" r="'+R+'" fill="none" stroke-width="11"/><circle class="lleno" cx="46" cy="46" r="'+R+'" fill="none" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-pct))+'"/></svg>';
-  var num=el('div','num'); num.appendChild(el('b',null,rec+'/'+docs.length)); num.appendChild(el('small',null,t.aprobadosAn)); an.appendChild(num);
-  an.setAttribute('role','img'); an.setAttribute('aria-label',rec+' / '+docs.length+' '+t.aprobadosAn);
-  hero.appendChild(an);
-  var tx=el('div');
-  tx.appendChild(el('h2',null,pend?(pend===1?t.falta1:fmt(t.faltanN,{n:pend})):t.todoListo));
-  if(docs.length) tx.appendChild(el('p',null,fmt(t.detalle,{a:apr,r:rev})));
-  if(corr){var pc=el('p','alerta-corr',corr===1?t.corrHero1:fmt(t.corrHero,{n:corr})); tx.appendChild(pc);}
-  if(!pend) tx.appendChild(el('p',null,t.todoListoSub));
-  if(pend){var ir=el('button','ir',t.verFalta); ir.type='button'; ir.addEventListener('click',function(){SOLO_FALTA=true; pintar(); document.getElementById('docs').scrollIntoView({behavior:'smooth'});}); tx.appendChild(ir);}
-  hero.appendChild(tx); app.appendChild(hero);
-
-  var datos=el('div','datos');
-  [[t.monto,dinero(p.monto)]].concat(p.cierre?[]:[[t.cierre,'—']]).forEach(function(x){var d=el('div','dato');d.appendChild(el('small',null,x[0]));d.appendChild(el('strong',null,x[1]));datos.appendChild(d);});
-  app.appendChild(datos);
-
-  // Cuenta regresiva al cierre (semáforo)
-  if(p.cierre){
-    var pz=p.cierre.split('-'), fc=new Date(Number(pz[0]),Number(pz[1])-1,Number(pz[2])), hoy=new Date(); hoy.setHours(0,0,0,0);
-    var dias=Math.round((fc-hoy)/864e5);
-    // Con documentos pendientes siempre en rojo; todo recibido/aprobado en azul
-    var est=!pend?'verde':(dias<=10?'rojo':'amarillo'), etiqueta=!pend?t.sem.verde:(dias<=10?t.sem.rojo:(dias<=20?t.sem.amarillo:t.sem.pend));
-    var sc=el('section','seccion'); sc.appendChild(el('h2',null,SEC.cierre));
-    var cu=el('div','cuenta '+est); var f1=el('div','fila1'); var dd=el('div','dias');
-    if(dias>0){ dd.appendChild(el('b',null,String(dias))); dd.appendChild(el('span',null,dias===1?t.dia:t.dias)); }
-    else dd.appendChild(el('b',null,dias===0?t.hoyCierre:t.pasado)), dd.firstChild.style.fontSize='22px';
-    f1.appendChild(dd); f1.appendChild(el('span','sem',etiqueta)); cu.appendChild(f1);
-    var lw=el('div','linea-wrap'); var ln=el('div','linea'); ln.setAttribute('aria-hidden','true');
-    var pos=Math.max(0,Math.min(35,35-Math.max(0,dias)))/35*100;
-    var llc=el('i','lleno-c'); llc.style.width=pos+'%'; ln.appendChild(llc); lw.appendChild(ln);
-    var mk=el('span','marcador'); mk.style.left=pos+'%'; lw.appendChild(mk);
-    var hl=el('span','hoy-lbl',t.hoy); hl.style.left=Math.min(92,Math.max(6,pos))+'%'; lw.appendChild(hl);
-    cu.appendChild(lw);
-    var es=el('div','escala'); [['35',0],['20',15],['10',25],['',35]].forEach(function(x,i,arr){var sp=el('span',null,x[0]); var l=x[1]/35*100; if(i===0){sp.style.left='0';} else if(i===arr.length-1){sp.style.right='0'; sp.className='fin';} else {sp.style.left=l+'%'; sp.style.transform='translateX(-50%)';} es.appendChild(sp);}); cu.appendChild(es);
-    var meta=el('span','meta'); meta.innerHTML="<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" aria-hidden=\"true\"><path d=\"M3 15V1.5M3 2h9l-2 3 2 3H3\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg>"; lw.appendChild(meta);
-    var ff=el('div','fin-fila'); var pm=el('span','meta-pill'); pm.innerHTML="<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" aria-hidden=\"true\"><path d=\"M3 15V1.5M3 2h9l-2 3 2 3H3\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg>"; pm.appendChild(document.createTextNode(fechaCorta(p.cierre,p.idioma))); ff.appendChild(pm); cu.appendChild(ff);
-    cu.appendChild(el('p','msg-c', !pend?t.msgListo:(dias<=10?t.msgRojo:(dias<=20?t.msgAmarillo:t.msgVerde))));
-    sc.appendChild(cu); app.appendChild(sc);
+function hojaPropiedades_(libro) {
+  let hoja = libro.getSheetByName('Propiedades');
+  if (!hoja) {
+    hoja = libro.insertSheet('Propiedades');
+    hoja.appendRow(['Portal ID', 'Propiedad ID', 'Nombre', 'Dirección', 'Valor aproximado', 'Orden', 'Agregada por', 'Última actualización', 'Tipo']);
   }
+  return hoja;
+}
 
-  // Documentos por bloques, en el orden en que el equipo los puso
-  var sd=el('section','seccion'); sd.id='docs'; var h=el('h2',null,SEC.docs);
-  var fl=el('div','filtro'); fl.setAttribute('role','group');
-  [[t.todos,false],[t.loQueFalta,true]].forEach(function(x){var b=el('button',null,x[0]); b.type='button'; b.setAttribute('aria-pressed',String(SOLO_FALTA===x[1])); b.addEventListener('click',function(){SOLO_FALTA=x[1];pintar();}); fl.appendChild(b);});
-  h.appendChild(fl); sd.appendChild(h);
-  var cats=[]; generales.forEach(function(x){var c=x.categoria||''; if(cats.indexOf(c)===-1)cats.push(c);});
-  var algun=false;
-  cats.forEach(function(cat){
-    var lista=generales.filter(function(x){return (x.categoria||'')===cat;});
-    var b=bloque('c_'+cat, CATEGORIAS_EN[cat]||cat||'Other', lista, t); if(b){sd.appendChild(b); algun=true;}
+// Agrega una fila poniendo cada dato en la columna de su encabezado
+function agregarFila_(hoja, obj) {
+  const enc = hoja.getRange(1, 1, 1, hoja.getLastColumn()).getValues()[0].map(function (h) { return String(h).trim(); });
+  hoja.appendRow(enc.map(function (h) { return obj.hasOwnProperty(h) ? obj[h] : ''; }));
+}
+
+function limpiar_(texto, max) {
+  let t = String(texto || '').replace(/[\u0000-\u001F]/g, ' ').trim().slice(0, max);
+  if (/^[=+\-@]/.test(t)) t = "'" + t; // evita fórmulas en el Sheet
+  return t;
+}
+
+function idAzar_(n) {
+  const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  let s = '';
+  for (let i = 0; i < n; i++) s += letras.charAt(Math.floor(Math.random() * letras.length));
+  return s;
+}
+
+function avisarPropiedad_(cliente, nombre, direccion, valor, esNueva) {
+  try {
+    MailApp.sendEmail({
+      to: CONFIG.AVISO_PROPIEDADES,
+      subject: (esNueva ? 'Propiedad nueva en el portal: ' : 'Propiedad actualizada en el portal: ') + cliente,
+      body: cliente + (esNueva ? ' agregó una propiedad en su portal.' : ' actualizó una propiedad en su portal.') +
+            '\n\n' + nombre + '\nDirección: ' + direccion + '\nValor aproximado: ' + (valor || '(no lo indicó)') +
+            '\n\nLo ven en el Sheet "Portal del Borrower - Data", pestaña Propiedades.'
+    });
+  } catch (err) {
+    console.log('No se pudo enviar el aviso de propiedad: ' + err);
+  }
+}
+
+/* ---------- Lectura del Sheet ---------- */
+
+function leerPestana_(nombre) {
+  const hoja = SpreadsheetApp.openById(CONFIG.SHEET_ID).getSheetByName(nombre);
+  if (!hoja) throw new Error('No encontré la pestaña "' + nombre + '" en el Sheet.');
+  const valores = hoja.getDataRange().getValues();
+  const encabezados = valores.shift().map(function (h) { return String(h).trim(); });
+  return valores.map(function (fila) {
+    const obj = {};
+    encabezados.forEach(function (h, i) { obj[h] = fila[i]; });
+    return obj;
   });
-  if(SOLO_FALTA && !algun) sd.appendChild(el('div','vacio',t.nadaFalta));
-  app.appendChild(sd);
-
-  // Propiedades: dos divisiones
-  function docsDe(pr){return docs.filter(function(x){return x.propiedad===pr.id;});}
-  function botonAgregar(cont,tipo,texto,lista){
-    if(AGREGANDO===tipo){
-      var caja=el('div','nueva'); caja.appendChild(el('div','b-tit',t.nueva));
-      caja.appendChild(formulario({},t,tipo,true,function(){AGREGANDO=null;pintar();})); cont.appendChild(caja);
-      setTimeout(function(){var i=caja.querySelector('input'); if(i) i.focus();},0);
-    } else {
-      if(!lista.length) cont.appendChild(el('p','subt',t.sinProps));
-      var a=el('button','agregar',texto); a.type='button'; a.addEventListener('click',function(){AGREGANDO=tipo;pintar();}); cont.appendChild(a);
-    }
-  }
-  var d1=el('section','division'); d1.appendChild(el('h2',null,t.g1)); d1.appendChild(el('p','expl',t.g1exp));
-  var principal=props.filter(function(x){return x.tipo==='Principal';})[0];
-  if(principal){ var bp=propiedad(principal,docsDe(principal),t); if(bp) d1.appendChild(bp); }
-  else { var np=el('div','nueva'); np.appendChild(el('div','b-tit',SEC.principal)); np.appendChild(formulario({},t,'Principal',true,null)); d1.appendChild(np); }
-  var pais=props.filter(function(x){return x.tipo==='País';});
-  pais.forEach(function(pr){ var b=propiedad(pr,docsDe(pr),t); if(b) d1.appendChild(b); });
-  botonAgregar(d1,'País',t.agregarPais,[1]);
-  app.appendChild(d1);
-  var d2=el('section','division'); d2.appendChild(el('h2',null,t.g2)); d2.appendChild(el('p','expl',t.g2exp));
-  var usa=props.filter(function(x){return x.tipo==='EE.UU.';});
-  usa.forEach(function(pr){ var b=propiedad(pr,docsDe(pr),t); if(b) d2.appendChild(b); });
-  botonAgregar(d2,'EE.UU.',t.agregarUS,usa);
-  app.appendChild(d2);
-
-  // Equipo
-  var sq=el('section','seccion'); sq.appendChild(el('h2',null,SEC.equipo));
-  (p.contactos||[]).forEach(function(k){
-    var r=el('div','persona'); var ini=k.nombre.split(' ').map(function(x){return x[0];}).slice(0,2).join('');
-    r.appendChild(el('div','ini',ini)); var q=el('div','q'); q.appendChild(el('b',null,k.nombre)); q.appendChild(el('small',null,k.rol)); r.appendChild(q);
-    var acc=el('div','acc');
-    if(k.whatsapp){var w=el('a',null,'WhatsApp'); w.href='https://wa.me/'+k.whatsapp; w.target='_blank'; w.rel='noopener'; acc.appendChild(w);}
-    if(k.email){var m=el('a',null,'Email'); m.href='mailto:'+k.email; acc.appendChild(m);}
-    r.appendChild(acc); sq.appendChild(r);
-  });
-  app.appendChild(sq);
-  app.appendChild(pie(t));
-
-  // Botón fijo para subir
-  var barra=document.getElementById('barra'), sub=document.getElementById('subir');
-  if(p.carpeta){ sub.textContent=t.subir; sub.href=p.carpeta; barra.classList.remove('oculto'); app.className='con-barra'; }
-  else { barra.classList.add('oculto'); app.className=''; }
 }
 
-/* ---------- Pie legal ---------- */
-function pie(t){var f=el('footer');
-  f.appendChild(el('div',null,t.privado));
-  var d=el('p','disclosure'); d.appendChild(el('strong',null,'Legal Disclosure: '));
-  d.appendChild(document.createTextNode('Miami Lending Advisors LLC is a mortgage broker only, not a mortgage lender or mortgage correspondent lender. For informational purposes only. This is not a commitment to lend or extend credit. Information and/or dates are subject to change without notice. All loans are subject to credit approval. As prohibited by federal law, we do not engage in business practices that discriminate based on race, color, religion, national origin, sex, marital status, age, or because all or part of your income may be derived from any public assistance program, or because you have, in good faith, exercised any right under the Consumer Credit Protection Act. By refinancing your existing loan, your total finance charges may be higher over the life of the loan. Disclaimer: Programs subject to change without notice. All borrowers must qualify per program guidelines.'));
-  f.appendChild(d);
-  f.appendChild(el('div','ny','\u201cNot for use by New York borrowers\u201d'));
-  var eho=el('div','eho'); eho.setAttribute('role','img'); eho.setAttribute('aria-label','Equal Housing Opportunity');
-  eho.innerHTML='<svg viewBox="0 0 60 64" width="40" height="43" aria-hidden="true"><path d="M30 3 L3 22 V58 H57 V22 Z" fill="none" stroke="currentColor" stroke-width="5"/><rect x="17" y="30" width="26" height="6" fill="currentColor"/><rect x="17" y="42" width="26" height="6" fill="currentColor"/></svg><div class="eho-t">EQUAL HOUSING<br>OPPORTUNITY</div>';
-  f.appendChild(eho);
-  var lic=el('div','lic'); lic.appendChild(document.createTextNode('Licensed by the Florida Office of Financial Regulation | Mortgage Broker | License # MBR6170 NMLS ID # 2467822 | '));
-  var nm=el('a',null,'Click to NMLS Filings'); nm.href='https://www.nmlsconsumeraccess.org/EntityDetails.aspx/COMPANY/2467822'; nm.target='_blank'; nm.rel='noopener'; lic.appendChild(nm); f.appendChild(lic);
-  var pd=el('div','lic'); var pl=el('a',null,t.privLink); pl.href='https://miamilendingadvisors.com/privacy-policy/'; pl.target='_blank'; pl.rel='noopener'; pd.appendChild(pl); f.appendChild(pd);
-  return f;}
+function buscarCliente_(portalId) {
+  const cliente = leerPestana_('Clientes').filter(function (c) {
+    return String(c['Portal ID']).trim() === portalId;
+  })[0];
+  if (!cliente) return null;
+  const documentos = leerPestana_('Documentos').filter(function (d) {
+    return String(d['Portal ID']).trim() === portalId && String(d['Documento']).trim() !== '';
+  });
+  let propiedades = [];
+  try {
+    propiedades = leerPestana_('Propiedades').filter(function (p) {
+      return String(p['Portal ID']).trim() === portalId && String(p['Propiedad ID']).trim() !== '';
+    }).map(function (p) {
+      return {
+        id: String(p['Propiedad ID']).trim(),
+        nombre: String(p['Nombre'] || '').trim(),
+        direccion: String(p['Dirección'] || '').trim(),
+        valor: String(p['Valor aproximado'] || '').trim(),
+        orden: Number(p['Orden']) || 999,
+        tipo: tipoPropiedad_(p)
+      };
+    }).sort(function (a, b) { return a.orden - b.orden; });
+  } catch (err) {
+    propiedades = []; // la pestaña Propiedades todavía no existe
+  }
+  return { cliente: cliente, documentos: documentos, propiedades: propiedades };
+}
 
-pantallaAcceso();
-</script>
-</body>
-</html>
+// Principal, EE.UU. o País. Si la columna Tipo está vacía, lo deduce del nombre.
+function tipoPropiedad_(p) {
+  const t = String(p['Tipo'] || '').trim().toLowerCase();
+  if (t.indexOf('princ') === 0) return 'Principal';
+  if (t.indexOf('ee') === 0 || t.indexOf('us') === 0) return 'EE.UU.';
+  if (t.indexOf('pa') === 0) return 'País';
+  const n = String(p['Nombre'] || '').toLowerCase();
+  if (n.indexOf('principal') > -1 || n.indexOf('primary') > -1) return 'Principal';
+  if (n.indexOf('ee.uu') > -1 || n.indexOf('u.s.') > -1 || n.indexOf('usa') > -1) return 'EE.UU.';
+  return 'País';
+}
+
+/* ---------- Solo lo que el cliente puede ver ---------- */
+
+function armarRespuesta_(datos) {
+  const c = datos.cliente;
+  const idioma = String(c['Idioma']).toLowerCase().indexOf('ingl') === 0 ? 'en' : 'es';
+
+  const monto = Number(String(c['Monto del préstamo']).replace(/[^0-9.]/g, ''));
+  const carpeta = String(c['Carpeta Drive'] || '').trim();
+
+  return {
+    cliente: String(c['Cliente'] || '').trim(),
+    etapa: String(c['Etapa'] || '').trim(),
+    monto: monto > 0 ? monto : null,
+    cierre: fechaTexto_(c['Fecha estimada de cierre']),
+    carpeta: /^https:\/\/(drive|docs)\.google\.com\//.test(carpeta) ? carpeta : '',
+    idioma: idioma,
+    documentos: datos.documentos.map(function (d) {
+      return {
+        nombre: String(d['Documento'] || '').trim(),
+        categoria: String(d['Categoría'] || '').trim(),
+        estado: String(d['Estado'] || '').trim(),
+        nota: String(d['Nota para el cliente'] || '').trim(),
+        orden: Number(d['Orden']) || 999,
+        propiedad: String(d['Propiedad'] || '').trim()
+      };
+    }).sort(function (a, b) { return a.orden - b.orden; }),
+    propiedades: datos.propiedades || [],
+    contactos: CONFIG.CONTACTOS.map(function (k) {
+      return {
+        nombre: k.nombre,
+        rol: idioma === 'en' ? k.rol_en : k.rol_es,
+        email: k.email.indexOf('[') === -1 ? k.email : '',
+        whatsapp: k.whatsapp.indexOf('[') === -1 ? k.whatsapp.replace(/\D/g, '') : ''
+      };
+    }),
+    nmls: CONFIG.NMLS.indexOf('[') === -1 ? CONFIG.NMLS : ''
+  };
+}
+
+function fechaTexto_(valor) {
+  if (!valor) return '';
+  if (Object.prototype.toString.call(valor) === '[object Date]') {
+    return Utilities.formatDate(valor, CONFIG.ZONA_HORARIA, 'yyyy-MM-dd');
+  }
+  const texto = String(valor).trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(texto) ? texto : '';
+}
+
+/* ---------- Prueba (correr una vez desde el editor) ---------- */
+
+function probarConexion() {
+  const clientes = leerPestana_('Clientes');
+  const documentos = leerPestana_('Documentos');
+  Logger.log('Conexión OK. Clientes: ' + clientes.length + ' · Documentos: ' + documentos.length);
+}
+
+/* ---------- Prueba del portal de un cliente (correr desde el editor) ---------- */
+
+function probarPortal() {
+  const r = abrirPortal('jrWF9A2YPQ', '427100');
+  Logger.log(r.ok ? ('PORTAL OK · Cliente: ' + r.portal.cliente + ' · Documentos: ' + r.portal.documentos.length +
+                     ' · Propiedades: ' + r.portal.propiedades.length)
+                  : ('NO ABRE · Motivo: ' + r.motivo));
+}
+
+/* ---------- Correr UNA vez después de pegar este código: pide el permiso de enviar correos ---------- */
+
+function autorizarCorreo() {
+  Logger.log('Correos que puedo enviar hoy: ' + MailApp.getRemainingDailyQuota());
+}
