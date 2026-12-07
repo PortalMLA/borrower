@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Portal Borrower · Miami Lending Advisors</title>
+<title>Muestra – Portal Borrower · Miami Lending Advisors</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -240,6 +240,58 @@
   .division > .expl{border-left:0;padding-left:0;margin:6px 0 14px;font-size:13px;line-height:1.5;color:var(--suave);font-weight:400}
   .division details.bloque{margin-top:12px}
   .division .agregar{margin-top:12px}
+  .division > h2{font-size:22px!important;font-weight:800!important}
+  .sub-tit{font-size:16px;font-weight:700;margin:22px 0 0}
+  .seg{display:inline-flex;background:var(--fondo);border-radius:999px;padding:3px;gap:2px;margin-bottom:14px}
+  .seg button{border:0;background:none;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:700;color:var(--suave);cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+  .chip{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--fondo);color:var(--texto)}
+  .br-card{background:var(--tarjeta);border-radius:18px;padding:18px 16px}
+  .br-cab{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .br-cab h3{font-size:16px;font-weight:800}
+  .br-card .expl{font-size:13px;color:var(--suave);margin:4px 0 12px}
+  .br-card .lbl{display:block;font-size:13px;font-weight:600;color:var(--suave);margin-bottom:6px}
+  .br-sep{border:0;border-top:1px solid var(--linea);margin:18px 0}
+  .br-item{border-top:1px solid var(--linea);padding-top:12px;margin-top:12px}
+  .br-item-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .br-item-cab b{flex:1;min-width:160px;font-size:15px}
+  .br-card .resumen{padding:4px 0 6px}
+  .br-card .doc{padding:11px 0}
+</style>
+<style>
+  .selector{position:sticky;top:0;z-index:30;background:#FEF3C7;color:#78350F;font:600 12px system-ui,sans-serif;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+  .selector button{font:600 12px system-ui,sans-serif;border:1px solid #D6B25E;background:#fff;color:#5B3A06;border-radius:999px;padding:5px 10px;cursor:pointer}
+  .selector button[aria-pressed="true"]{background:#5B3A06;color:#fff;border-color:#5B3A06}
+
+  /* Recuadro principal en gris sobrio */
+  .hero{background:#E4E7EC;color:var(--texto)}
+  .hero p{color:var(--suave)}
+  .anillo .base{stroke:#C9CFD8}
+  .anillo .lleno{stroke:var(--navy)}
+  .anillo .num small{color:var(--suave)}
+  .hero .ir{background:var(--navy);color:#fff}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hero{background:#22262C}
+    :root:not([data-theme="light"]) .anillo .base{stroke:#3A4048} :root:not([data-theme="light"]) .hero .ir{color:#0B0B0C}}
+  :root[data-theme="dark"] .hero{background:#22262C} :root[data-theme="dark"] .anillo .base{stroke:#3A4048} :root[data-theme="dark"] .hero .ir{color:#0B0B0C}
+
+  .hero{gap:20px}
+  .anillo{width:124px;height:124px}
+  .anillo .num b{font-size:30px}
+  .anillo .num small{font-size:12px}
+  @media (max-width:360px){.anillo{width:104px;height:104px}.anillo .num b{font-size:26px}}
+
+  .hero{background:var(--tarjeta)}
+  .anillo .base{stroke:#E6E9EE}
+  .anillo .lleno{stroke:var(--navy)}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hero{background:var(--tarjeta)} :root:not([data-theme="light"]) .anillo .base{stroke:#2E333A}}
+  :root[data-theme="dark"] .hero{background:var(--tarjeta)} :root[data-theme="dark"] .anillo .base{stroke:#2E333A}
+
+  /* Divisiones de propiedades más aireadas y sutiles */
+  .division{margin-top:40px}
+  .division > h2{font-size:17px;font-weight:700}
+  .division > .expl{border-left:0;padding-left:0;margin:6px 0 14px;font-size:13px;line-height:1.5;color:var(--suave);font-weight:400}
+  .division details.bloque{margin-top:12px}
+  .division .agregar{margin-top:12px}
 </style>
 </head>
 <body>
@@ -250,6 +302,7 @@
 var API_URL = 'https://script.google.com/macros/s/AKfycbys4KDIrbsHfl1kKYP8V3YjDoTzSq8o8uWv2EaTwWj7uTForHFO5C70d4SZlmA3hFCpyQ/exec';
 var PORTAL_ID = (new URLSearchParams(window.location.search).get('c') || '').replace(/[^A-Za-z0-9]/g,'').slice(0,20);
 var codigoGuardado = '';
+var USO_TMP = '';
 var ABIERTOS = {}, SOLO_FALTA = false, EDITANDO = {}, AGREGANDO = null, VER_ETAPAS = false;
 
 /* Títulos de secciones: en inglés para todos los clientes */
@@ -266,29 +319,31 @@ var T = {
       todos:'Todos',loQueFalta:'Lo que falta',nadaFalta:'En estos bloques no te falta nada. Revisa tus propiedades más abajo.',
       bFalta1:'Falta 1',bFaltanN:'Faltan {n}',completo:'Completo',enRev:'En revisión',bAprob:'{a} de {b} recibidos',
       estados:{'Pendiente':'Pendiente','Revision':'En revisión','Aprobado':'Aprobado','Corregir':'No aceptado'},bCorr1:'1 por corregir',bCorrN:'{n} por corregir',corrHero:'{n} no fueron aceptados: revisa la nota y vuelve a enviarlos.',corrHero1:'1 no fue aceptado: revisa la nota y vuelve a enviarlo.',
-      propsIntro:'Escribe la dirección y el valor aproximado de cada una. Sus documentos están adentro.',g1:'Real Estate Properties in Your Home Country',g1exp:'Incluye tu casa principal. Solo propiedades a tu nombre, no de una corporación.',g2:'USA Real Estate Properties',g2exp:'Listado de propiedades dentro de los EE.UU. que estén a tu nombre o a nombre de una corporación.',agregarPais:'+ Agregar propiedad en tu país',dias:'días para tu cierre',dia:'día para tu cierre',hoyCierre:'Tu cierre es hoy',pasado:'La fecha de cierre ya pasó',sem:{verde:'Al día',amarillo:'Atención',rojo:'Urgente',pend:'Pendiente'},msgVerde:'Te faltan documentos. Envíalos cuanto antes para llegar a tiempo a tu cierre.',msgAmarillo:'Tu cierre se acerca. Envía los documentos que faltan esta semana.',msgRojo:'Tu cierre está muy cerca. Necesitamos los documentos que faltan de inmediato.',msgListo:'Ya tenemos lo que necesitamos de ti. ¡Vamos muy bien!',hoy:'Hoy',cierreCorto:'Cierre',otrasSub:'Propiedades que estén a tu nombre.',sinProps:'Si no tienes propiedades aquí, puedes dejar esta parte vacía.',
-      direccion:'Dirección completa',valor:'Valor aproximado',phValor:'Ej.: USD 350,000',guardar:'Guardar',editar:'Editar',cancelar:'Cancelar',
+      sec:{cierre:'Tu cierre',docs:'Tus documentos',bienes:'Bienes raíces',principal:'Casa principal',props:'Propiedades',equipo:'Tu equipo en MLA'},usoPregunta:'¿Tu casa principal es rentada o propia?',usoRenta:'Rentada',usoPropia:'Propia',eligeUso:'Elige si es rentada o propia para ver los documentos que necesitamos.',errUso:'Elige si tu casa principal es rentada o propia.',principalExp:'La casa donde vives actualmente.',docsUso:{Renta:['Contrato de arrendamiento'],Propia:['Factura del impuesto predial (si aplica)','Último estado de cuenta de la hipoteca (si aplica)','Último recibo de administración (si aplica)']},propsExp:'Todas las propiedades a nombre propio, en tu país de origen y fuera de él. Si fuera de tu país tienes propiedades a nombre de una corporación, inclúyelas también.',agregarProp:'+ Agregar propiedad',propN:'Propiedad {n}',g1:'Real Estate Properties in Your Home Country',g1exp:'Incluye tu casa principal. Solo propiedades a tu nombre, no de una corporación.',g2:'USA Real Estate Properties',g2exp:'Listado de propiedades dentro de los EE.UU. que estén a tu nombre o a nombre de una corporación.',agregarPais:'+ Agregar propiedad en tu país',dias:'días para tu cierre',dia:'día para tu cierre',hoyCierre:'Tu cierre es hoy',pasado:'La fecha de cierre ya pasó',sem:{verde:'Al día',amarillo:'Atención',rojo:'Urgente',pend:'Pendiente'},msgVerde:'Te faltan documentos. Envíalos cuanto antes para llegar a tiempo a tu cierre.',msgAmarillo:'Tu cierre se acerca. Envía los documentos que faltan esta semana.',msgRojo:'Tu cierre está muy cerca. Necesitamos los documentos que faltan de inmediato.',msgListo:'Ya tenemos lo que necesitamos de ti. ¡Vamos muy bien!',hoy:'Hoy',cierreCorto:'Cierre',otrasSub:'Propiedades que estén a tu nombre.',sinProps:'Si no tienes propiedades aquí, puedes dejar esta parte vacía.',
+      direccion:'Dirección completa',guardar:'Guardar',editar:'Editar',cancelar:'Cancelar',
       agregarUS:'+ Agregar propiedad en USA',agregarOtra:'+ Agregar otra propiedad',agregarBtn:'Agregar propiedad',nueva:'Nueva propiedad',
       errDir:'Escribe la dirección completa.',errMax:'Ya llegaste al máximo de propiedades. Escríbenos si tienes más.',errGuardar:'No se pudo guardar. Intenta de nuevo.',
       subir:'Subir documentos',privado:'Este portal es privado. No compartas tu link ni tu código.',privLink:'Política de privacidad'},
-  en:{titulo:'Your loan portal',intro:'See which documents are missing and where your loan stands.',
+  en:{titulo:'Your loan portal',intro:'Track your outstanding documents and your loan status.',
       codigo:'Access code',entrar:'Enter',ayudaCodigo:'Personal, non-transferable code for exclusive use of this portal.',
       errCodigo:'That code is not correct. Please check it and try again.',errBloq:'Too many attempts. Please wait a few minutes and try again.',
       errInactivo:'This portal is no longer active. Contact us if you need anything.',errLink:'This link is incomplete. Please use the link we sent you.',errRed:'We could not connect. Check your internet and try again.',
-      hola:'Hi, ',actualizar:'Refresh',aprobadosAn:'received',detalle:'Accepted: {a} · In review: {r}',falta1:'1 document missing',faltanN:'{n} documents missing',todoListo:'We have everything!',todoListoSub:'We will let you know of any updates before your closing.',verFalta:'See what’s missing',
+      hola:'Hi, ',actualizar:'Refresh',aprobadosAn:'received',detalle:'Approved: {a} · Under review: {r}',falta1:'1 document outstanding',faltanN:'{n} documents outstanding',todoListo:'All documents received!',todoListoSub:'We will let you know of any updates before your closing.',verFalta:'View outstanding items',
       monto:'Loan amount',cierre:'Estimated closing',paso:'Step {a} of {b}',verEtapas:'See all stages',ocultarEtapas:'Hide stages',
-      todos:'All',loQueFalta:'Missing',nadaFalta:'Nothing missing in these sections. Check your properties below.',
-      bFalta1:'1 missing',bFaltanN:'{n} missing',completo:'Complete',enRev:'In review',bAprob:'{a} of {b} received',
-      estados:{'Pendiente':'Pending','Revision':'In review','Aprobado':'Approved','Corregir':'Not accepted'},bCorr1:'1 to fix',bCorrN:'{n} to fix',corrHero:'{n} were not accepted: read the note and send them again.',corrHero1:'1 was not accepted: read the note and send it again.',
-      propsIntro:'Enter the address and approximate value of each one. Its documents are inside.',g1:'Real Estate Properties in Your Home Country',g1exp:'Includes your primary residence. Only properties in your own name, not owned by a company.',g2:'USA Real Estate Properties',g2exp:'List of properties within the USA that are in your own name or owned by a company.',agregarPais:'+ Add a property in your country',dias:'days until your closing',dia:'day until your closing',hoyCierre:'Your closing is today',pasado:'The closing date has passed',sem:{verde:'Up to date',amarillo:'Heads up',rojo:'Urgent',pend:'Pending'},msgVerde:'Some documents are still missing. Send them soon so you reach your closing on time.',msgAmarillo:'Your closing is coming up. Please send the missing documents this week.',msgRojo:'Your closing is very close. We need the missing documents right away.',msgListo:'We have everything we need from you. Great job!',hoy:'Today',cierreCorto:'Closing',otrasSub:'Properties in your name.',sinProps:'If you don’t have any, you can leave this section empty.',
-      direccion:'Full address',valor:'Approximate value',phValor:'E.g. USD 350,000',guardar:'Save',editar:'Edit',cancelar:'Cancel',
+      todos:'All',loQueFalta:'Outstanding',nadaFalta:'Nothing outstanding in these sections. Please review your real estate below.',
+      bFalta1:'1 outstanding',bFaltanN:'{n} outstanding',completo:'Complete',enRev:'Under review',bAprob:'{a} of {b} received',
+      estados:{'Pendiente':'Outstanding','Revision':'Under review','Aprobado':'Approved','Corregir':'Needs correction'},bCorr1:'1 needs correction',bCorrN:'{n} need correction',corrHero:'{n} documents need correction. Please review the notes and resubmit.',corrHero1:'1 document needs correction. Please review the note and resubmit.',
+      sec:{cierre:'Your Closing',docs:'Your Documents',bienes:'Real Estate',principal:'Primary Residence',props:'Real Estate Owned',equipo:'Your MLA Team'},usoPregunta:'Do you rent or own your primary residence?',usoRenta:'Rent',usoPropia:'Own',eligeUso:'Select Rent or Own to see the documents we need.',errUso:'Please select whether you rent or own your primary residence.',principalExp:'The home where you currently live.',docsUso:{Renta:['Current lease agreement'],Propia:['Most recent property tax bill (if applicable)','Most recent mortgage statement (if applicable)','Most recent HOA statement (if applicable)']},propsExp:'List every property you own in your own name, in your home country and abroad. Also include any property outside your home country held through an LLC or other entity.',agregarProp:'+ Add property',propN:'Property {n}',g1:'Real Estate Properties in Your Home Country',g1exp:'Includes your primary residence. Only properties in your own name, not owned by a company.',g2:'USA Real Estate Properties',g2exp:'List of properties within the USA that are in your own name or owned by a company.',agregarPais:'+ Add a property in your country',dias:'days to closing',dia:'day to closing',hoyCierre:'Closing is today',pasado:'The estimated closing date has passed',sem:{verde:'On track',amarillo:'Action needed',rojo:'Urgent',pend:'Outstanding'},msgVerde:'You still have outstanding documents. Please submit them soon to stay on track for closing.',msgAmarillo:'Your closing date is approaching. Please submit your outstanding documents this week.',msgRojo:'Your closing is only days away. We need your outstanding documents right away.',msgListo:'We have everything we need from you. You’re on track for closing!',hoy:'Today',cierreCorto:'Closing',otrasSub:'Properties in your name.',sinProps:'If you don’t own any other property, you can leave this blank.',
+      direccion:'Property address',guardar:'Save',editar:'Edit',cancelar:'Cancel',
       agregarUS:'+ Add a property in the USA',agregarOtra:'+ Add another property',agregarBtn:'Add property',nueva:'New property',
-      errDir:'Please enter the full address.',errMax:'You have reached the maximum number of properties. Contact us if you have more.',errGuardar:'Could not save. Please try again.',
+      errDir:'Please enter the property address.',errMax:'You have reached the maximum number of properties. Contact us if you have more.',errGuardar:'Could not save. Please try again.',
       subir:'Upload documents',privado:'This portal is private. Do not share your link or code.',privLink:'Privacy Policy'}
 };
 var ETAPAS = ['Solicitud recibida','Reunión de documentos','Enviado al banco','Avalúo y condiciones','Aprobación final','Cierre'];
 var ETAPAS_VER = ['Solicitud recibida','Recopilación de documentos','Análisis de crédito','Avalúo y condiciones','Aprobación final','Cierre'];
 var ETAPAS_EN = ['Application received','Document collection','Underwriting','Appraisal and conditions','Final approval','Closing'];
+var CAT_ES = {'Personal Documents':'Documentos personales','Corporate Documents (LLC)':'Documentos de la empresa (LLC)','Property Purchase':'Documentos de la compra','Property Refinance':'Documentos del refinanciamiento','Assets':'Fondos','Income':'Ingresos','Documents to Sign':'Documentos para firmar','Identificación':'Documentos personales','Empresa (LLC)':'Documentos de la empresa (LLC)','Compra':'Documentos de la compra','Para firmar':'Documentos para firmar'};
+function nombreSeccion(cat,en){ if(en) return CATEGORIAS_EN[cat]||cat||'Other'; if(CAT_ES[cat]) return CAT_ES[cat]; var m=/^(.+) (Purchase|Refinance)$/.exec(cat||''); if(m) return (m[2]==='Purchase'?'Compra – ':'Refinanciamiento – ')+m[1]; return cat||'Otros'; }
 var CATEGORIAS_EN = {'Identificación':'Personal Documents','Ingresos':'Income','Fondos':'Assets','Empresa (LLC)':'Corporate Documents (LLC)','Compra':'Property Purchase','Otras propiedades':'Other Properties','Para firmar':'Documents to Sign'};
 
 function el(tag,clase,texto){var n=document.createElement(tag);if(clase)n.className=clase;if(texto!=null)n.textContent=texto;return n;}
@@ -344,6 +399,17 @@ function pantallaAcceso(mensaje){
 }
 
 /* ---------- Bloques que se despliegan ---------- */
+function resumenEstado(docs,t){
+  if(!docs.length) return null;
+  var corr=contar(docs,'Corregir'), pend=contar(docs,'Pendiente')+corr, apr=contar(docs,'Aprobado');
+  if(corr) return el('span','pill Corregir', corr===1?t.bCorr1:fmt(t.bCorrN,{n:corr}));
+  if(pend) return el('span','pill Pendiente', pend===1?t.bFalta1:fmt(t.bFaltanN,{n:pend}));
+  return apr===docs.length? el('span','pill Aprobado',t.completo) : el('span','pill Revision',t.enRev);
+}
+function filaDoc(d,t){
+  var r=el('div','doc'+(claseEstado(d.estado)==='Corregir'?' corr':'')); var n=el('div','n',d.nombre); if(d.nota) n.appendChild(el('span','nota',d.nota));
+  var ce=claseEstado(d.estado); r.appendChild(n); r.appendChild(el('span','pill '+ce,t.estados[ce])); return r;
+}
 function bloque(clave,titulo,docs,t,extra){
   var visibles=SOLO_FALTA?docs.filter(function(d){return falta(d.estado);}):docs;
   if(SOLO_FALTA && !visibles.length && !extra) return null;
@@ -371,18 +437,25 @@ function bloque(clave,titulo,docs,t,extra){
 
 /* ---------- Propiedades ---------- */
 function formulario(prop,t,tipo,nueva,alCancelar){
-  var f=el('div','form'), sufijo=prop.id||('n'+tipo);
+  var f=el('div','form'), sufijo=prop.id||('n'+tipo), uso=prop.uso||'';
+  if(tipo==='Principal'){
+    f.appendChild(el('label',null,t.usoPregunta));
+    var seg=el('div','seg'); seg.setAttribute('role','group');
+    [['Renta',t.usoRenta],['Propia',t.usoPropia]].forEach(function(o){var b=el('button',null,o[1]); b.type='button'; b.setAttribute('aria-pressed',String(uso===o[0]));
+      b.addEventListener('click',function(){uso=o[0]; seg.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed','false');}); b.setAttribute('aria-pressed','true');}); seg.appendChild(b);});
+    f.appendChild(seg);
+  }
   var l1=el('label',null,t.direccion); var i1=el('input'); i1.type='text'; i1.maxLength=300; i1.id='dir_'+sufijo; l1.htmlFor=i1.id; i1.value=prop.direccion||''; i1.autocomplete='street-address';
-  var l2=el('label',null,t.valor); var i2=el('input'); i2.type='text'; i2.maxLength=60; i2.id='val_'+sufijo; l2.htmlFor=i2.id; i2.value=prop.valor||''; i2.placeholder=t.phValor;
-  f.appendChild(l1);f.appendChild(i1);f.appendChild(l2);f.appendChild(i2);
+  f.appendChild(l1);f.appendChild(i1);
   var fb=el('div','fila-botones'); var g=el('button','btn',(nueva&&tipo!=='Principal')?t.agregarBtn:t.guardar); g.type='button'; fb.appendChild(g);
   if(alCancelar){var c=el('button','btn sec',t.cancelar); c.type='button'; c.addEventListener('click',alCancelar); fb.appendChild(c);}
   f.appendChild(fb);
   var msg=el('p','msg'); msg.setAttribute('aria-live','polite'); f.appendChild(msg);
   g.addEventListener('click',function(){
+    if(tipo==='Principal'&&!uso){msg.style.color='var(--pen)'; msg.textContent=t.errUso; return;}
     var dir=i1.value.trim(); if(!dir){msg.style.color='var(--pen)'; msg.textContent=t.errDir; i1.focus(); return;}
     f.classList.add('cargando'); msg.textContent='';
-    accion({accion:nueva?'agregarPropiedad':'guardarPropiedad',tipo:tipo,propiedad:prop.id||'',direccion:dir,valor:i2.value.trim()},function(r){
+    accion({accion:nueva?'agregarPropiedad':'guardarPropiedad',tipo:tipo,propiedad:prop.id||'',direccion:dir,uso:uso},function(r){
       f.classList.remove('cargando');
       if(r.ok&&(!r.portal||!r.portal.propiedades)) r={ok:false,motivo:'version'};
       if(r.ok){ if(prop.id){EDITANDO[prop.id]=false; ABIERTOS['p_'+prop.id]=true;} AGREGANDO=null; pantallaPortal(r.portal,true); }
@@ -391,18 +464,22 @@ function formulario(prop,t,tipo,nueva,alCancelar){
   });
   return f;
 }
-function propiedad(p,docs,t){
-  var tipo=p.tipo||'País';
-  var titulo=(tipo==='Principal'?SEC.principal:p.nombre)+(p.direccion?': '+p.direccion:'');
+var AUTO_NOMBRE=/^(u\.s\. property|other property|property in your country|propiedad en (ee\.uu\.|tu pa[ií]s)|propiedad|property)\s*\d*$/i;
+function propiedad(p,docs,t,num){
+  var tipo=p.tipo||'País', principal=tipo==='Principal';
+  var base=principal?t.sec.principal:(AUTO_NOMBRE.test(p.nombre||'')||!p.nombre?fmt(t.propN,{n:num}):p.nombre);
+  var titulo=base+(p.direccion?': '+p.direccion:'');
   var clave='p_'+p.id, extra;
-  if(p.direccion && !EDITANDO[p.id]){
-    extra=el('div','resumen'); var sp=el('span'); sp.appendChild(el('b',null,t.valor+': ')); sp.appendChild(document.createTextNode(p.valor||'—'));
+  if(p.direccion && !EDITANDO[p.id] && (!principal||p.uso)){
+    extra=el('div','resumen'); var sp=el('span');
+    if(principal) sp.appendChild(el('span','chip',p.uso==='Renta'?t.usoRenta:t.usoPropia));
     var ed=el('button','link',t.editar); ed.type='button'; ed.addEventListener('click',function(){EDITANDO[p.id]=true; ABIERTOS[clave]=true; pintar();});
     extra.appendChild(sp); extra.appendChild(ed);
   } else {
-    if(!p.direccion && ABIERTOS[clave]===undefined) ABIERTOS[clave]=true;
-    extra=formulario(p,t,tipo,false,p.direccion?function(){EDITANDO[p.id]=false;pintar();}:null);
+    if(ABIERTOS[clave]===undefined) ABIERTOS[clave]=true;
+    extra=el('div'); extra.appendChild(formulario(p,t,tipo,false,p.direccion?function(){EDITANDO[p.id]=false;pintar();}:null));
   }
+  if(principal && !p.uso){ extra.appendChild(el('p','subt',t.eligeUso)); docs=[]; }
   return bloque(clave,titulo,docs,t,extra);
 }
 
@@ -447,7 +524,7 @@ function pintar(){
     var dias=Math.round((fc-hoy)/864e5);
     // Con documentos pendientes siempre en rojo; todo recibido/aprobado en azul
     var est=!pend?'verde':(dias<=10?'rojo':'amarillo'), etiqueta=!pend?t.sem.verde:(dias<=10?t.sem.rojo:(dias<=20?t.sem.amarillo:t.sem.pend));
-    var sc=el('section','seccion'); sc.appendChild(el('h2',null,SEC.cierre));
+    var sc=el('section','seccion'); sc.appendChild(el('h2',null,t.sec.cierre));
     var cu=el('div','cuenta '+est); var f1=el('div','fila1'); var dd=el('div','dias');
     if(dias>0){ dd.appendChild(el('b',null,String(dias))); dd.appendChild(el('span',null,dias===1?t.dia:t.dias)); }
     else dd.appendChild(el('b',null,dias===0?t.hoyCierre:t.pasado)), dd.firstChild.style.fontSize='22px';
@@ -466,7 +543,7 @@ function pintar(){
   }
 
   // Documentos por bloques, en el orden en que el equipo los puso
-  var sd=el('section','seccion'); sd.id='docs'; var h=el('h2',null,SEC.docs);
+  var sd=el('section','seccion'); sd.id='docs'; var h=el('h2',null,t.sec.docs);
   var fl=el('div','filtro'); fl.setAttribute('role','group');
   [[t.todos,false],[t.loQueFalta,true]].forEach(function(x){var b=el('button',null,x[0]); b.type='button'; b.setAttribute('aria-pressed',String(SOLO_FALTA===x[1])); b.addEventListener('click',function(){SOLO_FALTA=x[1];pintar();}); fl.appendChild(b);});
   h.appendChild(fl); sd.appendChild(h);
@@ -474,39 +551,91 @@ function pintar(){
   var algun=false;
   cats.forEach(function(cat){
     var lista=generales.filter(function(x){return (x.categoria||'')===cat;});
-    var b=bloque('c_'+cat, CATEGORIAS_EN[cat]||cat||'Other', lista, t); if(b){sd.appendChild(b); algun=true;}
+    var b=bloque('c_'+cat, nombreSeccion(cat,en), lista, t); if(b){sd.appendChild(b); algun=true;}
   });
   if(SOLO_FALTA && !algun) sd.appendChild(el('div','vacio',t.nadaFalta));
   app.appendChild(sd);
 
-  // Propiedades: dos divisiones
+  // Bienes raíces: todo en una sola tarjeta
   function docsDe(pr){return docs.filter(function(x){return x.propiedad===pr.id;});}
-  function botonAgregar(cont,tipo,texto,lista){
-    if(AGREGANDO===tipo){
-      var caja=el('div','nueva'); caja.appendChild(el('div','b-tit',t.nueva));
-      caja.appendChild(formulario({},t,tipo,true,function(){AGREGANDO=null;pintar();})); cont.appendChild(caja);
-      setTimeout(function(){var i=caja.querySelector('input'); if(i) i.focus();},0);
-    } else {
-      if(!lista.length) cont.appendChild(el('p','subt',t.sinProps));
-      var a=el('button','agregar',texto); a.type='button'; a.addEventListener('click',function(){AGREGANDO=tipo;pintar();}); cont.appendChild(a);
-    }
+  function guardarProp(datos,caja,msg){
+    caja.classList.add('cargando'); msg.textContent='';
+    accion(datos,function(r){ caja.classList.remove('cargando');
+      if(r.ok&&(!r.portal||!r.portal.propiedades)) r={ok:false,motivo:'version'};
+      if(r.ok){ if(datos.propiedad) EDITANDO[datos.propiedad]=false; AGREGANDO=null; USO_TMP=''; pantallaPortal(r.portal,true); }
+      else { msg.style.color='var(--pen)'; msg.textContent=r.motivo==='maxPropiedades'?t.errMax:t.errGuardar; } });
   }
-  var d1=el('section','division'); d1.appendChild(el('h2',null,t.g1)); d1.appendChild(el('p','expl',t.g1exp));
-  var principal=props.filter(function(x){return x.tipo==='Principal';})[0];
-  if(principal){ var bp=propiedad(principal,docsDe(principal),t); if(bp) d1.appendChild(bp); }
-  else { var np=el('div','nueva'); np.appendChild(el('div','b-tit',SEC.principal)); np.appendChild(formulario({},t,'Principal',true,null)); d1.appendChild(np); }
-  var pais=props.filter(function(x){return x.tipo==='País';});
-  pais.forEach(function(pr){ var b=propiedad(pr,docsDe(pr),t); if(b) d1.appendChild(b); });
-  botonAgregar(d1,'País',t.agregarPais,[1]);
-  app.appendChild(d1);
-  var d2=el('section','division'); d2.appendChild(el('h2',null,t.g2)); d2.appendChild(el('p','expl',t.g2exp));
-  var usa=props.filter(function(x){return x.tipo==='EE.UU.';});
-  usa.forEach(function(pr){ var b=propiedad(pr,docsDe(pr),t); if(b) d2.appendChild(b); });
-  botonAgregar(d2,'EE.UU.',t.agregarUS,usa);
-  app.appendChild(d2);
+  function campoDir(id,valor){ var w=el('div','form'); var l=el('label',null,t.direccion); var i=el('input'); i.type='text'; i.maxLength=300; i.id=id; l.htmlFor=id; i.value=valor||''; i.autocomplete='street-address'; w.appendChild(l); w.appendChild(i); return {w:w,i:i}; }
+  var sbr=el('section','seccion'); sbr.appendChild(el('h2',null,t.sec.bienes));
+  var card=el('div','br-card');
+  var visiblesDe=function(l){return SOLO_FALTA?l.filter(function(d){return falta(d.estado);}):l;};
+
+  // Casa principal
+  var principal=props.filter(function(x){return x.tipo==='Principal';})[0]||{id:'',direccion:'',uso:''};
+  var hp=el('div','br-cab'); hp.appendChild(el('h3',null,t.sec.principal)); var dp=principal.id?docsDe(principal):[];
+  var rp=dp.length?resumenEstado(dp,t):null; if(rp) hp.appendChild(rp); card.appendChild(hp);
+  var editP=!principal.direccion||!principal.uso||EDITANDO[principal.id];
+  if(!editP){
+    var res=el('div','resumen'); var sp=el('span'); sp.appendChild(el('span','chip',principal.uso==='Renta'?t.usoRenta:t.usoPropia)); sp.appendChild(document.createTextNode(' '+principal.direccion));
+    var ed=el('button','link',t.editar); ed.type='button'; ed.addEventListener('click',function(){EDITANDO[principal.id]=true; USO_TMP=principal.uso; pintar();});
+    res.appendChild(sp); res.appendChild(ed); card.appendChild(res);
+    visiblesDe(dp).forEach(function(d){card.appendChild(filaDoc(d,t));});
+  } else {
+    var uso=USO_TMP||principal.uso||'';
+    card.appendChild(el('label','lbl',t.usoPregunta));
+    var seg=el('div','seg'); seg.setAttribute('role','group');
+    [['Renta',t.usoRenta],['Propia',t.usoPropia]].forEach(function(o){var b=el('button',null,o[1]); b.type='button'; b.setAttribute('aria-pressed',String(uso===o[0]));
+      b.addEventListener('click',function(){USO_TMP=o[0]; pintar(); var i=document.getElementById('dir_principal'); if(i) i.focus();}); seg.appendChild(b);});
+    card.appendChild(seg);
+    if(uso){
+      var caja=el('div'); var cd=campoDir('dir_principal',principal.direccion); caja.appendChild(cd.w);
+      var fb=el('div','fila-botones'); var g=el('button','btn',t.guardar); g.type='button'; fb.appendChild(g);
+      if(principal.direccion&&principal.uso){var c=el('button','btn sec',t.cancelar); c.type='button'; c.addEventListener('click',function(){EDITANDO[principal.id]=false; USO_TMP=''; pintar();}); fb.appendChild(c);}
+      caja.appendChild(fb); var msg=el('p','msg'); msg.setAttribute('aria-live','polite'); caja.appendChild(msg);
+      g.addEventListener('click',function(){ var dir=cd.i.value.trim(); if(!dir){msg.style.color='var(--pen)'; msg.textContent=t.errDir; cd.i.focus(); return;}
+        guardarProp({accion:principal.id?'guardarPropiedad':'agregarPropiedad',tipo:'Principal',propiedad:principal.id,direccion:dir,uso:uso},caja,msg); });
+      card.appendChild(caja);
+      // Documentos que se pedirán según la opción elegida
+      (t.docsUso[uso]||[]).forEach(function(n){card.appendChild(filaDoc({nombre:n,estado:'Pendiente',nota:''},t));});
+    } else card.appendChild(el('p','subt',t.eligeUso));
+  }
+
+  // Propiedades
+  card.appendChild(el('hr','br-sep'));
+  var hq=el('div','br-cab'); hq.appendChild(el('h3',null,t.sec.props)); card.appendChild(hq);
+  card.appendChild(el('p','expl',t.propsExp));
+  var otras=props.filter(function(x){return x.tipo!=='Principal';});
+  otras.forEach(function(pr,ix){
+    var dd=docsDe(pr), item=el('div','br-item');
+    var nom=(AUTO_NOMBRE.test(pr.nombre||'')||!pr.nombre)?fmt(t.propN,{n:ix+1}):pr.nombre;
+    var cab=el('div','br-item-cab'); cab.appendChild(el('b',null,nom+(pr.direccion?': '+pr.direccion:''))); var rr=dd.length?resumenEstado(dd,t):null; if(rr) cab.appendChild(rr); item.appendChild(cab);
+    if(!pr.direccion||EDITANDO[pr.id]){
+      var caja=el('div'); var cd=campoDir('dir_'+pr.id,pr.direccion); caja.appendChild(cd.w);
+      var fb=el('div','fila-botones'); var g=el('button','btn',t.guardar); g.type='button'; fb.appendChild(g);
+      if(pr.direccion){var c=el('button','btn sec',t.cancelar); c.type='button'; c.addEventListener('click',function(){EDITANDO[pr.id]=false; pintar();}); fb.appendChild(c);}
+      caja.appendChild(fb); var msg=el('p','msg'); caja.appendChild(msg);
+      g.addEventListener('click',function(){ var dir=cd.i.value.trim(); if(!dir){msg.style.color='var(--pen)'; msg.textContent=t.errDir; cd.i.focus(); return;}
+        guardarProp({accion:'guardarPropiedad',tipo:pr.tipo,propiedad:pr.id,direccion:dir},caja,msg); });
+      item.appendChild(caja);
+    } else { var ed2=el('button','link',t.editar); ed2.type='button'; ed2.addEventListener('click',function(){EDITANDO[pr.id]=true; pintar();}); cab.appendChild(ed2); }
+    visiblesDe(dd).forEach(function(d){item.appendChild(filaDoc(d,t));});
+    card.appendChild(item);
+  });
+  if(AGREGANDO==='Otra'){
+    var nueva=el('div','br-item'); nueva.appendChild(el('b',null,t.nueva)); var cdn=campoDir('dir_nueva',''); nueva.appendChild(cdn.w);
+    var fbn=el('div','fila-botones'); var gn=el('button','btn',t.agregarBtn); gn.type='button'; var cn=el('button','btn sec',t.cancelar); cn.type='button';
+    cn.addEventListener('click',function(){AGREGANDO=null;pintar();}); fbn.appendChild(gn); fbn.appendChild(cn); nueva.appendChild(fbn); var msgn=el('p','msg'); nueva.appendChild(msgn);
+    gn.addEventListener('click',function(){ var dir=cdn.i.value.trim(); if(!dir){msgn.style.color='var(--pen)'; msgn.textContent=t.errDir; cdn.i.focus(); return;}
+      guardarProp({accion:'agregarPropiedad',tipo:'País',propiedad:'',direccion:dir},nueva,msgn); });
+    card.appendChild(nueva); setTimeout(function(){cdn.i.focus();},0);
+  } else {
+    if(!otras.length) card.appendChild(el('p','subt',t.sinProps));
+    var ag=el('button','agregar',t.agregarProp); ag.type='button'; ag.addEventListener('click',function(){AGREGANDO='Otra';pintar();}); card.appendChild(ag);
+  }
+  sbr.appendChild(card); app.appendChild(sbr);
 
   // Equipo
-  var sq=el('section','seccion'); sq.appendChild(el('h2',null,SEC.equipo));
+  var sq=el('section','seccion'); sq.appendChild(el('h2',null,t.sec.equipo));
   (p.contactos||[]).forEach(function(k){
     var r=el('div','persona'); var ini=k.nombre.split(' ').map(function(x){return x[0];}).slice(0,2).join('');
     r.appendChild(el('div','ini',ini)); var q=el('div','q'); q.appendChild(el('b',null,k.nombre)); q.appendChild(el('small',null,k.rol)); r.appendChild(q);
@@ -541,5 +670,6 @@ function pie(t){var f=el('footer');
 
 pantallaAcceso();
 </script>
+
 </body>
 </html>
