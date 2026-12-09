@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Muestra – Portal Borrower · Miami Lending Advisors</title>
+<title>Portal Borrower · Miami Lending Advisors</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -85,6 +85,22 @@
 
   /* Secciones */
   .seccion{margin-top:28px}
+  .por-persona{background:var(--tarjeta);border-radius:16px;padding:6px 16px;margin-top:12px}
+  .pp{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;border:0;background:none;width:100%;text-align:left;font:inherit;color:var(--texto);cursor:pointer}
+  .pp + .pp{border-top:1px solid var(--linea)}
+  .pp .mini{margin-top:6px;max-width:none}
+  .pp small{color:var(--suave);font-size:13px}
+  .av{width:38px;height:38px;border-radius:50%;background:var(--mar-bg);color:var(--mar);font-weight:800;font-size:14px;display:grid;place-items:center;flex:none}
+  .bw-h{display:flex;align-items:center;gap:12px;margin:22px 2px 10px}
+  .bw-h:first-of-type{margin-top:4px}
+  .bw-h h3{font-family:"Montserrat","Plus Jakarta Sans",sans-serif;font-size:16px;font-weight:800;margin:0}
+  .bw-h .pill{margin-left:auto}
+  .tabs-bw{display:flex;gap:6px;background:var(--tarjeta);border-radius:14px;padding:5px;margin-bottom:12px}
+  .tabs-bw button{flex:1;border:0;background:none;border-radius:10px;padding:9px 6px;font:inherit;font-size:14px;font-weight:700;color:var(--suave);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+  .tabs-bw button small{font-size:12px;font-weight:600}
+  .tabs-bw button[aria-pressed="true"]{background:var(--navy);color:#fff}
+  .tabs-bw button .pto{position:absolute;top:7px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--pen)}
+  .bw-grupo{border-left:3px solid var(--linea);padding-left:10px;margin-left:18px}
   .seccion > h2{font-family:"Montserrat","Plus Jakarta Sans",sans-serif;font-size:18px;font-weight:800;letter-spacing:-.01em;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
   .etapas{background:var(--tarjeta);border-radius:18px;padding:18px 16px}
   :root{--verde:#1E4A85;--verde-bg:#E3ECF7;--verde-f:#3D6BA8;--amarillo:#C2410C;--amarillo-bg:#FFEDD5;--amarillo-f:#F59E0B;--rojo:#DC2626;--rojo-bg:#FEE2E2;--rojo-f:#EF4444}
@@ -303,6 +319,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbys4KDIrbsHfl1kKYP8V3YjDo
 var PORTAL_ID = (new URLSearchParams(window.location.search).get('c') || '').replace(/[^A-Za-z0-9]/g,'').slice(0,20);
 var codigoGuardado = '';
 var USO_TMP = '';
+var DISENO = 'B', TAB_BW = null;
 var ABIERTOS = {}, SOLO_FALTA = false, EDITANDO = {}, AGREGANDO = null, VER_ETAPAS = false;
 
 /* Títulos de secciones: en inglés para todos los clientes */
@@ -319,7 +336,7 @@ var T = {
       todos:'Todos',loQueFalta:'Lo que falta',nadaFalta:'En estos bloques no te falta nada. Revisa tus propiedades más abajo.',
       bFalta1:'Falta 1',bFaltanN:'Faltan {n}',completo:'Completo',enRev:'En revisión',bAprob:'{a} de {b} recibidos',
       estados:{'Pendiente':'Pendiente','Revision':'En revisión','Aprobado':'Aprobado','Corregir':'No aceptado'},bCorr1:'1 por corregir',bCorrN:'{n} por corregir',corrHero:'{n} no fueron aceptados: revisa la nota y vuelve a enviarlos.',corrHero1:'1 no fue aceptado: revisa la nota y vuelve a enviarlo.',
-      sec:{cierre:'Tu cierre',docs:'Tus documentos',bienes:'Bienes raíces',principal:'Casa principal',props:'Propiedades',equipo:'Tu equipo en MLA'},usoPregunta:'¿Tu casa principal es rentada o propia?',usoRenta:'Rentada',usoPropia:'Propia',eligeUso:'Elige si es rentada o propia para ver los documentos que necesitamos.',errUso:'Elige si tu casa principal es rentada o propia.',principalExp:'La casa donde vives actualmente.',docsUso:{Renta:['Contrato de arrendamiento'],Propia:['Factura del impuesto predial (si aplica)','Último estado de cuenta de la hipoteca (si aplica)','Último recibo de administración (si aplica)']},propsExp:'Todas las propiedades a nombre propio, en tu país de origen y fuera de él. Si fuera de tu país tienes propiedades a nombre de una corporación, inclúyelas también.',agregarProp:'+ Agregar propiedad',propN:'Propiedad {n}',g1:'Real Estate Properties in Your Home Country',g1exp:'Incluye tu casa principal. Solo propiedades a tu nombre, no de una corporación.',g2:'USA Real Estate Properties',g2exp:'Listado de propiedades dentro de los EE.UU. que estén a tu nombre o a nombre de una corporación.',agregarPais:'+ Agregar propiedad en tu país',dias:'días para tu cierre',dia:'día para tu cierre',hoyCierre:'Tu cierre es hoy',pasado:'La fecha de cierre ya pasó',sem:{verde:'Al día',amarillo:'Atención',rojo:'Urgente',pend:'Pendiente'},msgVerde:'Te faltan documentos. Envíalos cuanto antes para llegar a tiempo a tu cierre.',msgAmarillo:'Tu cierre se acerca. Envía los documentos que faltan esta semana.',msgRojo:'Tu cierre está muy cerca. Necesitamos los documentos que faltan de inmediato.',msgListo:'Ya tenemos lo que necesitamos de ti. ¡Vamos muy bien!',hoy:'Hoy',cierreCorto:'Cierre',otrasSub:'Propiedades que estén a tu nombre.',sinProps:'Si no tienes propiedades aquí, puedes dejar esta parte vacía.',
+      porPersona:'Por persona',deLosDos:'Documentos de los dos',docsDe:'Documentos de {n}',recibidosDe:'{a} de {b} recibidos',sec:{cierre:'Tu cierre',docs:'Tus documentos',bienes:'Bienes raíces',principal:'Casa principal',props:'Propiedades',equipo:'Tu equipo en MLA'},usoPregunta:'¿Tu casa principal es rentada o propia?',usoRenta:'Rentada',usoPropia:'Propia',eligeUso:'Elige si es rentada o propia para ver los documentos que necesitamos.',errUso:'Elige si tu casa principal es rentada o propia.',principalExp:'La casa donde vives actualmente.',docsUso:{Renta:['Contrato de arrendamiento'],Propia:['Factura del impuesto predial (si aplica)','Último estado de cuenta de la hipoteca (si aplica)','Último recibo de administración (si aplica)']},propsExp:'Todas las propiedades a nombre propio, en tu país de origen y fuera de él. Si fuera de tu país tienes propiedades a nombre de una corporación, inclúyelas también.',agregarProp:'+ Agregar propiedad',propN:'Propiedad {n}',g1:'Real Estate Properties in Your Home Country',g1exp:'Incluye tu casa principal. Solo propiedades a tu nombre, no de una corporación.',g2:'USA Real Estate Properties',g2exp:'Listado de propiedades dentro de los EE.UU. que estén a tu nombre o a nombre de una corporación.',agregarPais:'+ Agregar propiedad en tu país',dias:'días para tu cierre',dia:'día para tu cierre',hoyCierre:'Tu cierre es hoy',pasado:'La fecha de cierre ya pasó',sem:{verde:'Al día',amarillo:'Atención',rojo:'Urgente',pend:'Pendiente'},msgVerde:'Te faltan documentos. Envíalos cuanto antes para llegar a tiempo a tu cierre.',msgAmarillo:'Tu cierre se acerca. Envía los documentos que faltan esta semana.',msgRojo:'Tu cierre está muy cerca. Necesitamos los documentos que faltan de inmediato.',msgListo:'Ya tenemos lo que necesitamos de ti. ¡Vamos muy bien!',hoy:'Hoy',cierreCorto:'Cierre',otrasSub:'Propiedades que estén a tu nombre.',sinProps:'Si no tienes propiedades aquí, puedes dejar esta parte vacía.',
       direccion:'Dirección completa',guardar:'Guardar',editar:'Editar',cancelar:'Cancelar',
       agregarUS:'+ Agregar propiedad en USA',agregarOtra:'+ Agregar otra propiedad',agregarBtn:'Agregar propiedad',nueva:'Nueva propiedad',
       errDir:'Escribe la dirección completa.',errMax:'Ya llegaste al máximo de propiedades. Escríbenos si tienes más.',errGuardar:'No se pudo guardar. Intenta de nuevo.',
@@ -333,7 +350,7 @@ var T = {
       todos:'All',loQueFalta:'Outstanding',nadaFalta:'Nothing outstanding in these sections. Please review your real estate below.',
       bFalta1:'1 outstanding',bFaltanN:'{n} outstanding',completo:'Complete',enRev:'Under review',bAprob:'{a} of {b} received',
       estados:{'Pendiente':'Outstanding','Revision':'Under review','Aprobado':'Approved','Corregir':'Needs correction'},bCorr1:'1 needs correction',bCorrN:'{n} need correction',corrHero:'{n} documents need correction. Please review the notes and resubmit.',corrHero1:'1 document needs correction. Please review the note and resubmit.',
-      sec:{cierre:'Your Closing',docs:'Your Documents',bienes:'Real Estate',principal:'Primary Residence',props:'Real Estate Owned',equipo:'Your MLA Team'},usoPregunta:'Do you rent or own your primary residence?',usoRenta:'Rent',usoPropia:'Own',eligeUso:'Select Rent or Own to see the documents we need.',errUso:'Please select whether you rent or own your primary residence.',principalExp:'The home where you currently live.',docsUso:{Renta:['Current lease agreement'],Propia:['Most recent property tax bill (if applicable)','Most recent mortgage statement (if applicable)','Most recent HOA statement (if applicable)']},propsExp:'List every property you own in your own name, in your home country and abroad. Also include any property outside your home country held through an LLC or other entity.',agregarProp:'+ Add property',propN:'Property {n}',g1:'Real Estate Properties in Your Home Country',g1exp:'Includes your primary residence. Only properties in your own name, not owned by a company.',g2:'USA Real Estate Properties',g2exp:'List of properties within the USA that are in your own name or owned by a company.',agregarPais:'+ Add a property in your country',dias:'days to closing',dia:'day to closing',hoyCierre:'Closing is today',pasado:'The estimated closing date has passed',sem:{verde:'On track',amarillo:'Action needed',rojo:'Urgent',pend:'Outstanding'},msgVerde:'You still have outstanding documents. Please submit them soon to stay on track for closing.',msgAmarillo:'Your closing date is approaching. Please submit your outstanding documents this week.',msgRojo:'Your closing is only days away. We need your outstanding documents right away.',msgListo:'We have everything we need from you. You’re on track for closing!',hoy:'Today',cierreCorto:'Closing',otrasSub:'Properties in your name.',sinProps:'If you don’t own any other property, you can leave this blank.',
+      porPersona:'By borrower',deLosDos:'Shared documents',docsDe:'{n}’s documents',recibidosDe:'{a} of {b} received',sec:{cierre:'Your Closing',docs:'Your Documents',bienes:'Real Estate',principal:'Primary Residence',props:'Real Estate Owned',equipo:'Your MLA Team'},usoPregunta:'Do you rent or own your primary residence?',usoRenta:'Rent',usoPropia:'Own',eligeUso:'Select Rent or Own to see the documents we need.',errUso:'Please select whether you rent or own your primary residence.',principalExp:'The home where you currently live.',docsUso:{Renta:['Current lease agreement'],Propia:['Most recent property tax bill (if applicable)','Most recent mortgage statement (if applicable)','Most recent HOA statement (if applicable)']},propsExp:'List every property you own in your own name, in your home country and abroad. Also include any property outside your home country held through an LLC or other entity.',agregarProp:'+ Add property',propN:'Property {n}',g1:'Real Estate Properties in Your Home Country',g1exp:'Includes your primary residence. Only properties in your own name, not owned by a company.',g2:'USA Real Estate Properties',g2exp:'List of properties within the USA that are in your own name or owned by a company.',agregarPais:'+ Add a property in your country',dias:'days to closing',dia:'day to closing',hoyCierre:'Closing is today',pasado:'The estimated closing date has passed',sem:{verde:'On track',amarillo:'Action needed',rojo:'Urgent',pend:'Outstanding'},msgVerde:'You still have outstanding documents. Please submit them soon to stay on track for closing.',msgAmarillo:'Your closing date is approaching. Please submit your outstanding documents this week.',msgRojo:'Your closing is only days away. We need your outstanding documents right away.',msgListo:'We have everything we need from you. You’re on track for closing!',hoy:'Today',cierreCorto:'Closing',otrasSub:'Properties in your name.',sinProps:'If you don’t own any other property, you can leave this blank.',
       direccion:'Property address',guardar:'Save',editar:'Edit',cancelar:'Cancel',
       agregarUS:'+ Add a property in the USA',agregarOtra:'+ Add another property',agregarBtn:'Add property',nueva:'New property',
       errDir:'Please enter the property address.',errMax:'You have reached the maximum number of properties. Contact us if you have more.',errGuardar:'Could not save. Please try again.',
@@ -518,6 +535,24 @@ function pintar(){
   [[t.monto,dinero(p.monto)]].concat(p.cierre?[]:[[t.cierre,'—']]).forEach(function(x){var d=el('div','dato');d.appendChild(el('small',null,x[0]));d.appendChild(el('strong',null,x[1]));datos.appendChild(d);});
   app.appendChild(datos);
 
+  // Dos borrowers: avance de cada uno
+  var BW=(p.borrowers||[]).filter(function(x){return x;}).slice(0,2);
+  var dos=BW.length===2;
+  function docsBw(i){return generales.filter(function(x){return String(x.borrower||'')===String(i+1);});}
+  if(dos && DISENO!=='B'){
+    var pp=el('div','por-persona');
+    BW.forEach(function(n,i){
+      var l=docsBw(i), pe=contar(l,'Pendiente')+contar(l,'Corregir'), r=l.length-pe;
+      var b=el('button','pp'); b.type='button';
+      b.appendChild(el('span','av',n.trim().charAt(0).toUpperCase()));
+      var mid=el('div'); mid.appendChild(el('b',null,n)); var mini=el('div','mini'); var f=el('span'); f.style.width=(l.length?Math.round(r/l.length*100):0)+'%'; mini.appendChild(f); mid.appendChild(mini); b.appendChild(mid);
+      b.appendChild(el('small',null,fmt(t.recibidosDe,{a:r,b:l.length})));
+      b.addEventListener('click',function(){var d=document.getElementById('bw'+i); if(d) d.scrollIntoView({behavior:'smooth'});});
+      pp.appendChild(b);
+    });
+    app.appendChild(pp);
+  }
+
   // Cuenta regresiva al cierre (semáforo)
   if(p.cierre){
     var pz=p.cierre.split('-'), fc=new Date(Number(pz[0]),Number(pz[1])-1,Number(pz[2])), hoy=new Date(); hoy.setHours(0,0,0,0);
@@ -547,12 +582,44 @@ function pintar(){
   var fl=el('div','filtro'); fl.setAttribute('role','group');
   [[t.todos,false],[t.loQueFalta,true]].forEach(function(x){var b=el('button',null,x[0]); b.type='button'; b.setAttribute('aria-pressed',String(SOLO_FALTA===x[1])); b.addEventListener('click',function(){SOLO_FALTA=x[1];pintar();}); fl.appendChild(b);});
   h.appendChild(fl); sd.appendChild(h);
-  var cats=[]; generales.forEach(function(x){var c=x.categoria||''; if(cats.indexOf(c)===-1)cats.push(c);});
   var algun=false;
-  cats.forEach(function(cat){
-    var lista=generales.filter(function(x){return (x.categoria||'')===cat;});
-    var b=bloque('c_'+cat, nombreSeccion(cat,en), lista, t); if(b){sd.appendChild(b); algun=true;}
-  });
+  function pintarCats(lista0,dest,pref){
+    var cats=[]; lista0.forEach(function(x){var c=x.categoria||''; if(cats.indexOf(c)===-1)cats.push(c);});
+    var hubo=false;
+    cats.forEach(function(cat){
+      var lista=lista0.filter(function(x){return (x.categoria||'')===cat;});
+      var b=bloque(pref+'c_'+cat, nombreSeccion(cat,en), lista, t); if(b){dest.appendChild(b); hubo=true; algun=true;}
+    });
+    return hubo;
+  }
+  function cabeza(id,ini,titulo,lista){
+    var hh=el('div','bw-h'); if(id) hh.id=id; hh.appendChild(el('span','av',ini)); hh.appendChild(el('h3',null,titulo));
+    var rs=resumenEstado(lista,t); if(rs) hh.appendChild(rs); return hh;
+  }
+  if(dos && DISENO==='B'){
+    var gr=BW.map(function(n,i){return {nom:n,lista:docsBw(i)};});
+    gr.push({nom:en?'Shared':'Los dos',lista:generales.filter(function(x){return ['1','2',1,2].indexOf(x.borrower)===-1;})});
+    gr=gr.filter(function(g){return g.lista.length;});
+    if(TAB_BW===null||TAB_BW>=gr.length){TAB_BW=0; for(var q=0;q<gr.length;q++){if(gr[q].lista.some(function(d){return falta(d.estado);})){TAB_BW=q;break;}}}
+    var tb=el('div','tabs-bw'); tb.setAttribute('role','group');
+    gr.forEach(function(g,gi){
+      var pe=contar(g.lista,'Pendiente')+contar(g.lista,'Corregir');
+      var b=el('button'); b.type='button'; b.setAttribute('aria-pressed',String(TAB_BW===gi));
+      b.appendChild(el('span',null,g.nom)); b.appendChild(el('small',null,(g.lista.length-pe)+'/'+g.lista.length));
+      if(pe) b.appendChild(el('i','pto'));
+      b.addEventListener('click',function(){TAB_BW=gi; pintar();}); tb.appendChild(b);
+    });
+    sd.appendChild(tb);
+    pintarCats(gr[TAB_BW].lista,sd,'t'+TAB_BW+'_');
+  } else if(dos){
+    var grupos=BW.map(function(n,i){return {id:'bw'+i,ini:n.trim().charAt(0).toUpperCase(),tit:fmt(t.docsDe,{n:n}),lista:docsBw(i)};});
+    grupos.push({id:'',ini:BW.map(function(n){return n.trim().charAt(0).toUpperCase();}).join(''),tit:t.deLosDos,lista:generales.filter(function(x){return x.borrower!=='1'&&x.borrower!=='2'&&x.borrower!==1&&x.borrower!==2;})});
+    grupos.forEach(function(g,gi){
+      if(!g.lista.length) return;
+      var cont=el('div','bw-grupo'), hd=cabeza(g.id,g.ini,g.tit,g.lista);
+      if(pintarCats(g.lista,cont,'g'+gi+'_')){sd.appendChild(hd); sd.appendChild(cont);}
+    });
+  } else pintarCats(generales,sd,'');
   if(SOLO_FALTA && !algun) sd.appendChild(el('div','vacio',t.nadaFalta));
   app.appendChild(sd);
 
@@ -600,7 +667,8 @@ function pintar(){
     } else card.appendChild(el('p','subt',t.eligeUso));
   }
 
-  // Propiedades
+  // Propiedades (solo Foreign National)
+  if(p.perfil!=='Domestic'){
   card.appendChild(el('hr','br-sep'));
   var hq=el('div','br-cab'); hq.appendChild(el('h3',null,t.sec.props)); card.appendChild(hq);
   card.appendChild(el('p','expl',t.propsExp));
@@ -631,6 +699,7 @@ function pintar(){
   } else {
     if(!otras.length) card.appendChild(el('p','subt',t.sinProps));
     var ag=el('button','agregar',t.agregarProp); ag.type='button'; ag.addEventListener('click',function(){AGREGANDO='Otra';pintar();}); card.appendChild(ag);
+  }
   }
   sbr.appendChild(card); app.appendChild(sbr);
 
